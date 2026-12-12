@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم زيبا ستور</title>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm staff tool, short labels
+   IDEA: the shop's back-office ledger
+   PICTURE: the live orders list is the picture
+   COLOUR and TYPE: Ziba plum + gold on cream; Almarai titles, Tajawal body
+   LAYOUT: top bar with tabs, one working column per tab */
+:root{color-scheme:light dark;--bg:light-dark(#faf4f0,#1a1015);--card:light-dark(#fff,#271820);--soft:light-dark(#f3e7e3,#3a2430);--ink:light-dark(#4a1832,#f6eaee);--mut:light-dark(#86606f,#c9a8b6);--plum:light-dark(#5e1f3d,#e7b6cb);--gold:#c9a24a;--line:light-dark(#ead8cf,#45293a);--ok:#1f8a4c;--bad:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Almarai,sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+textarea{height:80px;padding:10px 12px}
+label{display:grid;gap:4px;font-size:15px}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--plum);color:var(--bg);font-weight:700;white-space:nowrap}
+.btn.gold{background:var(--gold);color:#2b0f1c}.btn.line{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--plum);color:var(--bg)}
+.top{display:flex;align-items:center;gap:12px;height:64px}
+.top h1{font-size:20px;color:var(--bg)}.top .sp{margin-inline-start:auto}
+.top button{background:transparent;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);color:var(--bg);height:40px;border-radius:10px;padding:0 12px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;height:46px;padding:0 18px;border:0;background:transparent;color:var(--bg);opacity:.75;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{opacity:1;border-color:var(--gold);font-weight:700}
+main{padding:20px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.bar>*{flex:0 1 auto;width:auto}.bar input{flex:1 1 200px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.stat b{display:block;font:800 26px Almarai,sans-serif;color:var(--plum)}.stat span{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.oh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.oh b{font-size:17px}.mut{color:var(--mut);font-size:14px}
+.pill{font-size:13px;border-radius:8px;padding:2px 10px;background:var(--soft);white-space:nowrap}
+.pill.جديد{background:var(--gold);color:#2b0f1c}.pill.ملغي{background:var(--bad);color:#fff}.pill.تم{background:var(--ok);color:#fff}
+.items{margin:8px 0;padding:0;list-style:none;font-size:15px}.items li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.acts select{width:auto}
+.acts a{color:var(--plum);font-weight:700}
+.prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--soft);object-fit:cover;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.off{opacity:.5}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fees{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px;gap:8px;align-items:center}
+.fees .h{font-size:14px;color:var(--mut)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(30,5,15,.5)}
+.dlg{padding:18px;display:grid;gap:12px}
+.err{color:var(--bad);min-height:1.2em;font-size:14px}
+.login{max-width:380px;margin:12vh auto;padding:24px;display:grid;gap:14px;text-align:center}
+.login img{width:110px;height:110px;margin:0 auto;border-radius:50%}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.fees{grid-template-columns:minmax(0,1fr) 90px 90px}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .acts{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<section id="loginView" class="login" hidden>
+  <img src="logo.png" alt="زيبا ستور">
+  <h1>لوحة تحكم زيبا ستور</h1>
+  <form id="loginForm" style="display:grid;gap:12px;text-align:start">
+    <label>البريد الإلكتروني<input id="em" type="email" autocomplete="username" required></label>
+    <label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lerr"></p>
+    <button class="btn" type="submit">دخول</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap top"><h1>زيبا ستور · الإدارة</h1><span class="sp"></span><a href="index.html" target="_blank" style="color:inherit;font-size:14px">فتح المتجر</a><button id="logout">خروج</button></div>
+  <div class="wrap"><nav class="tabs" role="tablist">
+    <button role="tab" data-tab="orders" aria-selected="true">الطلبات</button>
+    <button role="tab" data-tab="products" aria-selected="false">المنتجات</button>
+    <button role="tab" data-tab="settings" aria-selected="false">التوصيل والإعدادات</button>
+  </nav></div>
+</header>
+<main class="wrap">
+  <section id="t-orders">
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input id="oq" type="search" placeholder="ابحث برقم الطلب أو الاسم أو الهاتف">
+      <select id="ofilter"><option value="">كل الحالات</option></select>
+      <button class="btn line" id="oreload">تحديث</button>
+    </div>
+    <div id="olist"></div>
+  </section>
+  <section id="t-products" hidden>
+    <div class="bar">
+      <input id="pq" type="search" placeholder="ابحث عن منتج">
+      <select id="pcat"><option value="">كل الأقسام</option></select>
+      <button class="btn gold" id="padd">+ منتج جديد</button>
+    </div>
+    <div id="plist"></div>
+  </section>
+  <section id="t-settings" hidden>
+    <form id="sform" class="card" style="display:grid;gap:14px">
+      <h2 style="font-size:20px">معلومات المتجر</h2>
+      <div class="grid2">
+        <label>اسم المتجر<input id="s-name"></label>
+        <label>رقم واتساب (مع 964، بدون +)<input id="s-wa" inputmode="numeric" placeholder="9647XXXXXXXXX"></label>
+        <label>توصيل مجاني فوق (د.ع، 0 لإلغائه)<input id="s-free" type="number" min="0" step="250"></label>
+        <label>مدة التوصيل الافتراضية<input id="s-days"></label>
+      </div>
+      <label>الأقسام (افصل بينها بفاصلة)<input id="s-cats"></label>
+      <h2 style="font-size:20px">رسوم التوصيل لكل محافظة</h2>
+      <div class="fees" id="fees"></div>
+      <button class="btn line" type="button" id="addgov" style="justify-self:start">+ إضافة محافظة</button>
+      <button class="btn" type="submit" style="justify-self:start">حفظ الإعدادات</button>
+    </form>
+  </section>
+</main>
+</div>
+
+<dialog id="pdlg"><form class="dlg" id="pform" method="dialog">
+  <h2 id="ptitle" style="font-size:20px">منتج جديد</h2>
+  <label>اسم المنتج<input id="f-name" required></label>
+  <div class="grid2">
+    <label>الماركة<input id="f-brand" list="brands"></label>
+    <label>القسم<select id="f-cat"></select></label>
+    <label>السعر (د.ع)<input id="f-price" type="number" min="0" step="250" required></label>
+    <label>السعر قبل الخصم (اختياري)<input id="f-old" type="number" min="0" step="250"></label>
+  </div>
+  <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
+  <div id="f-prev" class="mut"></div>
+  <label style="display:flex;gap:8px;align-items:center"><input id="f-active" type="checkbox" style="width:22px;height:22px" checked> ظاهر للزبائن</label>
+  <p class="err" id="perr"></p>
+  <div class="acts"><button class="btn" id="psave" value="save">حفظ</button><button class="btn line" value="cancel" formnovalidate>إلغاء</button></div>
+</form></dialog>
+<datalist id="brands"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('en-US')+' د.ع';
+const STATUSES=['جديد','مؤكد','قيد التوصيل','تم التسليم','ملغي'];
+const Z=window.ZIBA||{};
+let SB=null,orders=[],products=[],settings={},editing=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+if(!Z.url||!Z.key||!window.supabase){document.body.innerHTML='<p class="empty" style="padding:60px 20px">لم يتم ربط لوحة التحكم بقاعدة البيانات بعد. ضع رابط Supabase والمفتاح في ملف config.js.</p>'}
+else{SB=window.supabase.createClient(Z.url,Z.key);boot()}
+
+async function boot(){
+ const {data}=await SB.auth.getSession();
+ show(!!data.session);
+ SB.auth.onAuthStateChange((_e,s)=>show(!!s));
+}
+let started=false;
+function show(inside){$('#loginView').hidden=inside;$('#app').hidden=!inside;if(inside&&!started){started=true;loadAll()}if(!inside)started=false}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';
+ const {error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+ if(error)$('#lerr').textContent='البريد أو كلمة المرور غير صحيحة.'});
+$('#logout').onclick=()=>SB.auth.signOut();
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['orders','products','settings'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.tab)});
+
+async function loadAll(){await loadSettings();await Promise.all([loadOrders(),loadProducts()]);
+ SB.channel('orders').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{loadOrders();toast('وصل طلب جديد')}).subscribe()}
+
+// ===== الطلبات =====
+$('#ofilter').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
+async function loadOrders(){
+ const {data,error}=await SB.from('orders').select('*').order('created_at',{ascending:false}).limit(500);
+ if(error){$('#olist').innerHTML='<p class="empty">تعذّر تحميل الطلبات.</p>';return}
+ orders=data;renderOrders()}
+function renderOrders(){
+ const today=new Date().toDateString();
+ const tday=orders.filter(o=>new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
+ $('#stats').innerHTML=[[orders.filter(o=>o.status==='جديد').length,'طلبات جديدة'],[orders.filter(o=>o.status==='قيد التوصيل').length,'قيد التوصيل'],[tday.length,'طلبات اليوم'],[fmt(tday.reduce((s,o)=>s+(o.total||0),0)),'مبيعات اليوم']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ const q=$('#oq').value.trim(),f=$('#ofilter').value;
+ const L=orders.filter(o=>(!f||o.status===f)&&(!q||[o.no,o.name,o.phone].join(' ').includes(q)));
+ $('#olist').innerHTML=L.length?L.map(o=>{const wa=String(o.phone||'').replace(/^0/,'964').replace(/\D/g,'');return `<article class="card">
+  <div class="oh"><b>طلب ${esc(o.no)}</b><span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span><span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span><span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
+  <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span> · ${esc(o.gov)}، ${esc(o.addr)}</div>
+  ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
+  <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} × ${esc(i.q)}</span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
+  <div class="acts"><select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
+  <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`}).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
+$('#oq').oninput=renderOrders;$('#ofilter').onchange=renderOrders;$('#oreload').onclick=loadOrders;
+$('#olist').addEventListener('change',async e=>{const id=e.target.dataset.st;if(!id)return;
+ const {error}=await SB.from('orders').update({status:e.target.value}).eq('id',id);
+ if(error){toast('لم يتم الحفظ');return}const o=orders.find(x=>x.id==id);o.status=e.target.value;renderOrders();toast('تم تحديث الحالة')});
+
+// ===== المنتجات =====
+async function loadProducts(){
+ const {data,error}=await SB.from('products').select('*').order('created_at',{ascending:false});
+ if(error){$('#plist').innerHTML='<p class="empty">تعذّر تحميل المنتجات.</p>';return}
+ products=data;renderProducts();$('#brands').innerHTML=[...new Set(products.map(p=>p.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}
+function renderProducts(){
+ const q=$('#pq').value.trim(),c=$('#pcat').value;
+ const L=products.filter(p=>(!c||p.category===c)&&(!q||(p.name+' '+p.brand).includes(q)));
+ $('#plist').innerHTML=L.length?L.map(p=>`<article class="card prow ${p.active?'':'off'}">
+  ${p.image_url?`<img class="thumb" src="${esc(p.image_url)}" alt="">`:'<div class="thumb">بدون صورة</div>'}
+  <div><b>${esc(p.name)}</b><div class="mut">${esc(p.brand)} · ${esc(p.category)}${p.active?'':' · مخفي'}</div><div>${fmt(p.price)} ${p.old_price?`<s class="mut">${fmt(p.old_price)}</s>`:''}</div></div>
+  <div class="acts"><button class="btn line" data-edit="${p.id}">تعديل</button><button class="btn line" data-toggle="${p.id}">${p.active?'إخفاء':'إظهار'}</button><button class="btn red" data-del="${p.id}">حذف</button></div></article>`).join(''):'<p class="empty">لا توجد منتجات بعد. أضف أول منتج من زر «منتج جديد».</p>'}
+$('#pq').oninput=renderProducts;$('#pcat').onchange=renderProducts;
+$('#padd').onclick=()=>openP(null);
+$('#plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.edit)openP(products.find(p=>p.id==b.dataset.edit));
+ else if(b.dataset.toggle){const p=products.find(x=>x.id==b.dataset.toggle);const {error}=await SB.from('products').update({active:!p.active}).eq('id',p.id);if(!error){p.active=!p.active;renderProducts()}}
+ else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='حذف'},3000);return}
+  const {error}=await SB.from('products').delete().eq('id',b.dataset.del);if(error)toast('لم يتم الحذف');else{products=products.filter(p=>p.id!=b.dataset.del);renderProducts();toast('تم الحذف')}}});
+function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
+ $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-active').checked=p?p.active:true;$('#f-img').value='';
+ $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
+ $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
+ $('#pdlg').showModal()}
+$('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
+ const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,active:$('#f-active').checked};
+ if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
+ if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
+ btn.disabled=true;btn.textContent='جاري الحفظ...';
+ try{const file=$('#f-img').files[0];
+  if(file){const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file.name.split('.').pop()||'jpg').toLowerCase();
+   const up=await SB.storage.from('products').upload(path,file,{cacheControl:'31536000'});if(up.error)throw up.error;
+   row.image_url=SB.storage.from('products').getPublicUrl(path).data.publicUrl}
+  const r=editing?await SB.from('products').update(row).eq('id',editing.id):await SB.from('products').insert(row);
+  if(r.error)throw r.error;$('#pdlg').close();toast('تم حفظ المنتج');loadProducts()}
+ catch(err){$('#perr').textContent='لم يتم الحفظ، حاول مرة ثانية.'}
+ finally{btn.disabled=false;btn.textContent='حفظ'}});
+
+// ===== الإعدادات =====
+async function loadSettings(){const {data}=await SB.from('settings').select('data').eq('id',1).maybeSingle();settings=data?.data||{};renderSettings()}
+function feeRow(g='',f='',d=''){return `<input value="${esc(g)}" aria-label="المحافظة" data-k="g"><input type="number" min="0" step="250" value="${esc(f)}" aria-label="الرسوم" data-k="f"><input value="${esc(d)}" placeholder="المدة" aria-label="مدة التوصيل" data-k="d">`}
+function renderSettings(){const s=settings;
+ $('#s-name').value=s.name||'';$('#s-wa').value=s.whatsapp||'';$('#s-free').value=s.freeOver??0;$('#s-days').value=s.defDays||'';$('#s-cats').value=(s.cats||[]).join('، ');
+ $('#fees').innerHTML='<span class="h">المحافظة</span><span class="h">الرسوم</span><span class="h">المدة (اختياري)</span>'+Object.entries(s.fees||{}).map(([g,f])=>feeRow(g,f,(s.days||{})[g]||'')).join('');
+ $('#pcat').innerHTML='<option value="">كل الأقسام</option>'+(s.cats||[]).map(c=>`<option>${esc(c)}</option>`).join('')}
+$('#addgov').onclick=()=>$('#fees').insertAdjacentHTML('beforeend',feeRow());
+$('#sform').addEventListener('submit',async e=>{e.preventDefault();
+ const ins=[...$('#fees').querySelectorAll('input')],fees={},days={};
+ for(let i=0;i<ins.length;i+=3){const g=ins[i].value.trim();if(!g)continue;fees[g]=+ins[i+1].value||0;if(ins[i+2].value.trim())days[g]=ins[i+2].value.trim()}
+ const data={...settings,name:$('#s-name').value.trim()||'زيبا ستور',whatsapp:$('#s-wa').value.replace(/\D/g,''),freeOver:+$('#s-free').value||0,defDays:$('#s-days').value.trim(),cats:$('#s-cats').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),fees,days};
+ const {error}=await SB.from('settings').upsert({id:1,data});
+ if(error){toast('لم يتم الحفظ');return}settings=data;renderSettings();toast('تم حفظ الإعدادات')});
+}
+</script>
+</body>
+</html>
