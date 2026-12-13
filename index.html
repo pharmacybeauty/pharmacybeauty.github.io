@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>زيبا ستور</title>
-<meta name="claude:search" content="متجر زيبا ستور الإلكتروني لمنتجات التجميل والعناية والعطور من براندات إيرانية أصلية، يفتح برابط على الهاتف. يتصفح الزبون الأقسام والماركات ويضيف إلى السلة والمفضلة ثم يطلب بالدفع عند الاستلام مع رسوم توصيل حسب المحافظة. تصميم بلون البرقوقي والذهبي على خلفية كريمية، يشبه تطبيقات التسوق.">
+<link rel="icon" type="image/webp" href="logo.webp">
+<meta name="theme-color" content="#6b1e2e">
+<meta name="description" content="فارمسي بيوتي: منتجات عناية ومكياج إيرانية أصلية وعطور، توصيل لكل العراق والدفع عند الاستلام.">
+<meta property="og:title" content="فارمسي بيوتي | Pharmacy Beauty">
+<meta property="og:description" content="منتجات عناية ومكياج إيرانية أصلية وعطور">
+<meta property="og:image" content="https://pharmacybeauty.github.io/logo.webp">
+<title>فارمسي بيوتي | Pharmacy Beauty</title>
+<meta name="claude:search" content="متجر فارمسي بيوتي (Pharmacy Beauty) الإلكتروني لمنتجات التجميل والعناية والعطور من براندات إيرانية أصلية، يفتح برابط على الهاتف. يتصفح الزبون الأقسام والماركات ويضيف إلى السلة والمفضلة ثم يطلب بالدفع عند الاستلام مع رسوم توصيل حسب المحافظة. تصميم بلون العنابي والذهبي على خلفية كريمية، يشبه تطبيقات التسوق.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-   [hidden]{display:none!important}
-   .hero{background:linear-gradient(to left,rgba(58,15,36,.94) 0%,rgba(94,31,61,.8) 45%,rgba(94,31,61,.2) 78%,rgba(94,31,61,0) 100%),url(https://pnskueztfllnsfbdlodt.supabase.co/storage/v1/object/public/products/site/hero.jpg) center/cover no-repeat!important}.hero .shelf{visibility:hidden}.hero .wrap{min-height:clamp(300px,36vw,460px)}@media(max-width:700px){.hero{background:linear-gradient(rgba(58,15,36,.45),rgba(58,15,36,.82)),url(https://pnskueztfllnsfbdlodt.supabase.co/storage/v1/object/public/products/site/hero.jpg) center/cover no-repeat!important}.hero .shelf{display:none}.hero .wrap{min-height:0}}
+[hidden]{display:none!important}
+.hero{background:linear-gradient(to left,rgba(61,15,25,.94) 0%,rgba(107,30,46,.8) 45%,rgba(107,30,46,.2) 78%,rgba(107,30,46,0) 100%),url(https://pnskueztfllnsfbdlodt.supabase.co/storage/v1/object/public/products/site/hero.jpg) center/cover no-repeat!important}.hero .shelf{visibility:hidden}.hero .wrap{min-height:clamp(300px,36vw,460px)}@media(max-width:700px){.hero{background:linear-gradient(rgba(61,15,25,.45),rgba(61,15,25,.82)),url(https://pnskueztfllnsfbdlodt.supabase.co/storage/v1/object/public/products/site/hero.jpg) center/cover no-repeat!important}.hero .shelf{display:none}.hero .wrap{min-height:0}}
 /* VOICE: warm, polished boutique; short friendly Iraqi-Arabic shop copy
    IDEA: a beauty counter's glass shelf: products stand on a lit shelf
    PICTURE: hero shelf scene of bottles, lipstick and jars drawn in SVG
    COLOUR and TYPE: blush ground, deep berry ink, coral accent; Almarai titles, Tajawal body
    LAYOUT: sticky header, hero, category chips, filters, product grid, cart drawer, checkout sheet */
-:root{color-scheme:light dark;--bg:light-dark(#faf4f0,#1a1015);--card:light-dark(#ffffff,#271820);--soft:light-dark(#f3e7e3,#3a2430);--ink:light-dark(#4a1832,#f6eaee);--mut:light-dark(#86606f,#c9a8b6);--berry:light-dark(#5e1f3d,#e7b6cb);--coral:#b8862f;--gold:#c9a24a;--line:light-dark(#ead8cf,#45293a)}
+:root{color-scheme:light dark;--bg:light-dark(#faf4f0,#1a1015);--card:light-dark(#ffffff,#271820);--soft:light-dark(#f3e7e3,#3a2430);--ink:light-dark(#4a1822,#f6eaee);--mut:light-dark(#86606f,#c9a8b6);--berry:light-dark(#6b1e2e,#e9bcc4);--coral:#b8862f;--gold:#c9a24a;--line:light-dark(#ead8cf,#45293a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
@@ -97,6 +103,11 @@ form.co textarea{height:80px;padding:10px 12px}
 .done pre{text-align:start;white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;font:15px/1.6 Tajawal,sans-serif}
 .wa{display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;background:#1f9e55;color:#fff;font-weight:700;text-decoration:none}
 .st{display:inline-block;font-size:13px;border-radius:8px;padding:2px 8px;background:var(--soft);color:var(--berry)}
+.p .art{cursor:pointer;width:100%}.p h3 a{color:inherit;text-decoration:none}.p h3 a:hover{text-decoration:underline}
+.pd .big{aspect-ratio:1;border-radius:18px;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.pd .big svg{width:70%;height:70%}
+.pd h3{font:800 21px/1.35 Almarai,sans-serif;margin:4px 0 8px}.pd .price{margin:0 0 14px}.pd .price b{font-size:20px}
+.pd .desc{white-space:pre-line;font-size:16px;line-height:1.8;border-top:1px solid var(--line);padding-top:12px}.pd .desc h4{margin:0 0 6px;font:700 16px Almarai,sans-serif;color:var(--berry)}
+.pd .cat{display:inline-block;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 10px;margin-inline-start:6px}
 @media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero .shelf{max-height:200px}.search{order:3;flex-basis:100%;max-width:none}.hd{flex-wrap:wrap;height:auto;padding-block:10px}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 </style>
@@ -105,7 +116,7 @@ form.co textarea{height:80px;padding:10px 12px}
 </head>
 <body>
 <header><div class="wrap hd">
-  <div class="logo"><img src="logo.png" alt="" width="44" height="44"><span id="logo">زيبا ستور</span></div>
+  <div class="logo"><img src="logo.webp" alt="" width="44" height="44"><span id="logo">فارمسي بيوتي</span></div>
   <div class="search"><input id="q" type="search" placeholder="ابحث عن منتج أو ماركة" aria-label="بحث"></div>
   <button class="ib" id="ordersBtn" aria-label="طلباتي"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></button>
   <button class="ib" id="favBtn" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="badge" id="favN" hidden></span></button>
@@ -115,7 +126,7 @@ form.co textarea{height:80px;padding:10px 12px}
 <section class="hero"><div class="wrap">
   <div>
     <h1>براندات إيرانية أصلية لجمالك وعنايتك، توصلك لباب البيت</h1>
-    <p>منتجات عناية ومكياج وعطور إيرانية أصلية، اطلب بدون حساب وادفع عند الاستلام.</p>
+    <p>منتجات عناية ومكياج إيرانية أصلية وعطور. اطلب بدون حساب وادفع عند الاستلام.</p>
     <ul class="perks"><li>توصيل لكل محافظات العراق</li><li>الدفع عند الاستلام</li><li id="freePerk"></li></ul>
   </div>
   <svg class="shelf" viewBox="0 0 520 300" role="img" aria-label="رف عليه زجاجات عطر وأحمر شفاه وعلب كريم">
@@ -125,7 +136,7 @@ form.co textarea{height:80px;padding:10px 12px}
       <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#c9a24a" stop-opacity=".4"/><stop offset="1" stop-color="#c9a24a" stop-opacity="0"/></radialGradient>
     </defs>
     <ellipse cx="260" cy="130" rx="260" ry="150" fill="url(#glow)"/>
-    <rect x="10" y="236" width="500" height="18" rx="6" fill="#3a0f24"/>
+    <rect x="10" y="236" width="500" height="18" rx="6" fill="#3d0f19"/>
     <rect x="10" y="232" width="500" height="6" rx="3" fill="#c9a24a"/>
     <g><rect x="60" y="120" width="96" height="112" rx="22" fill="url(#gl)"/><rect x="60" y="120" width="18" height="112" rx="9" fill="#fff" opacity=".35"/><rect x="92" y="96" width="32" height="26" rx="4" fill="url(#gg)"/><rect x="98" y="76" width="20" height="22" rx="4" fill="#3d0b22"/><rect x="78" y="160" width="60" height="30" rx="6" fill="#fff" opacity=".7"/></g>
     <g><rect x="190" y="150" width="34" height="82" rx="6" fill="url(#gg)"/><rect x="194" y="104" width="26" height="48" rx="4" fill="#e8573f"/><path d="M194 104 l26 -16 v16z" fill="#c23a27"/></g>
@@ -148,7 +159,7 @@ form.co textarea{height:80px;padding:10px 12px}
 </main>
 
 <footer><div class="wrap">
-  <div><b id="fname">زيبا ستور</b><br>براندات إيرانية أصلية، توصيل داخل العراق.</div>
+  <div><b id="fname">فارمسي بيوتي</b><br>منتجات عناية ومكياج إيرانية أصلية وعطور، توصيل داخل العراق.</div>
   <div>للطلب والاستفسار عبر واتساب: <span id="fphone"></span></div>
 </div></footer>
 
@@ -165,7 +176,7 @@ form.co textarea{height:80px;padding:10px 12px}
 const Z=window.ZIBA||{};
 const SB=(Z.url&&Z.key&&window.supabase)?window.supabase.createClient(Z.url,Z.key):null;
 let CFG={
-  name:'زيبا ستور',
+  name:'فارمسي بيوتي',
   whatsapp:'', // رقم واتساب المتجر مع رمز الدولة، مثال: 9647XXXXXXXXX
   freeOver:50000, // توصيل مجاني فوق هذا المبلغ (مثال)
   fees:{'بغداد':3000,'البصرة':5000,'نينوى':5000,'أربيل':5000,'النجف':5000,'كربلاء':5000,'بابل':5000,'ذي قار':5000,'ميسان':5000,'واسط':5000,'الديوانية':5000,'المثنى':5000,'الأنبار':5000,'صلاح الدين':5000,'ديالى':5000,'كركوك':5000,'السليمانية':5000,'دهوك':5000},
@@ -193,7 +204,7 @@ let P=[
  [17,'مرطب شفاه بالفراولة','روزا','العيون والشفاه',4000,0,'lip','#ff6f7d'],
  [18,'واقي شمس SPF50','نوفا','عناية بالوجه',23000,0,'tube','#ffe08a']
 ].map(a=>({id:a[0],n:a[1],b:a[2],c:a[3],p:a[4],o:a[5],s:a[6],col:a[7],ord:a[0]}));
-const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',ord:r.id});
+const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',d:r.description||'',ord:r.id});
 
 const $=s=>document.querySelector(s);
 const fmt=n=>n.toLocaleString('en-US')+' د.ع';
@@ -201,7 +212,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cart=load('ak_cart',{}),favs=load('ak_favs',[]),orders=load('ak_orders',[]);
-let cat='الكل',view='';
+let cat='الكل',view='',cur=null;
 
 function art(x){if(x.img)return `<img src="${esc(x.img)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;const c=x.col;const S={
  jar:`<ellipse cx="50" cy="84" rx="30" ry="5" fill="#000" opacity=".12"/><rect x="20" y="50" width="60" height="34" rx="8" fill="${c}"/><rect x="16" y="38" width="68" height="16" rx="6" fill="#3d0b22"/><rect x="30" y="60" width="40" height="12" rx="3" fill="#fff" opacity=".6"/>`,
@@ -220,8 +231,8 @@ const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.
 
 function card(x){return `<article class="p">${x.o?`<span class="off">-${off(x)}%</span>`:''}
  <button class="fav" data-fav="${x.id}" aria-pressed="${favs.includes(x.id)}" aria-label="أضف للمفضلة">${heart}</button>
- <div class="art">${art(x)}</div>
- <div class="body"><span class="brand">${esc(x.b)}</span><h3>${esc(x.n)}</h3>
+ <button class="art" data-view="${x.id}" aria-label="تفاصيل ${esc(x.n)}">${art(x)}</button>
+ <div class="body"><span class="brand">${esc(x.b)}</span><h3><a href="#p${x.id}" data-view="${x.id}">${esc(x.n)}</a></h3>
  <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s>`:''}</div>
  <button class="add" data-add="${x.id}">${cart[x.id]?'في السلة ('+cart[x.id]+')':'أضف للسلة'}</button></div></article>`}
 
@@ -239,7 +250,7 @@ function badges(){const n=nItems();$('#cartN').hidden=!n;$('#cartN').textContent
 function persist(){save('ak_cart',cart);save('ak_favs',favs);save('ak_orders',orders);badges()}
 
 function open(v){view=v;$('#drawer').classList.add('on');$('#scrim').classList.add('on');draw();$('#close').focus()}
-function closeD(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');view=''}
+function closeD(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');if(view==='item'&&location.hash)history.replaceState(null,'',location.pathname+location.search);view=''}
 function lines(){return Object.entries(cart).map(([id,q])=>{const x=P.find(p=>p.id==id);return x?`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}<br><b>${fmt(x.p*q)}</b></div><div class="qty"><button data-inc="${id}" aria-label="زيادة">+</button><span>${q}</span><button data-dec="${id}" aria-label="نقصان">−</button></div></div>`:''}).join('')}
 function freeBox(s){if(!CFG.freeOver)return'';const r=CFG.freeOver-s;return `<div class="free">${r>0?`أضف ${fmt(r)} وخلي التوصيل مجاني`:'مبروك، التوصيل عليك مجاني'}<div class="bar"><i style="width:${Math.min(100,s/CFG.freeOver*100)}%"></i></div></div>`}
 function fee(g,s){return CFG.freeOver&&s>=CFG.freeOver?0:(CFG.fees[g]??0)}
@@ -253,6 +264,11 @@ function draw(){
  }else if(view==='fav'){$('#dt').textContent='المفضلة';
   const L=P.filter(x=>favs.includes(x.id));
   db.innerHTML=L.length?L.map(x=>`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}<br><b>${fmt(x.p)}</b></div><button class="ghost" data-add="${x.id}">أضف للسلة</button></div>`).join(''):'<p class="empty">ما عندك منتجات بالمفضلة بعد. اضغط القلب على أي منتج.</p>';
+ }else if(view==='item'){const x=P.find(p=>p.id==cur);if(!x){closeD();return}$('#dt').textContent='تفاصيل المنتج';
+  db.innerHTML=`<div class="pd"><div class="big">${art(x)}</div><span class="brand">${esc(x.b)}</span>${x.c?`<span class="cat">${esc(x.c)}</span>`:''}<h3>${esc(x.n)}</h3>
+   <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s> <span class="st">خصم ${off(x)}%</span>`:''}</div>
+   <div class="desc"><h4>عن المنتج</h4>${x.d?esc(x.d):'<span style="color:var(--mut)">تفاصيل هذا المنتج تُضاف قريباً. للاستفسار راسلنا على واتساب.</span>'}</div></div>`;
+  df.innerHTML=`<button class="cta" data-add="${x.id}">${cart[x.id]?'في السلة ('+cart[x.id]+')، أضف واحد ثاني':'أضف للسلة'}</button><button class="ghost" id="fav1" data-fav="${x.id}" aria-pressed="${favs.includes(x.id)}">${favs.includes(x.id)?'♥ بالمفضلة':'♡ أضف للمفضلة'}</button>`;
  }else if(view==='checkout'){$('#dt').textContent='إتمام الطلب';
   const d=load('ak_addr',{});
   db.innerHTML=`<form class="co" id="co" novalidate>
@@ -315,8 +331,9 @@ function setup(){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.cat){cat=t.dataset.cat;renderCats();renderGrid()}
- else if(t.dataset.fav){const id=+t.dataset.fav;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];persist();renderGrid()}
+ if(t.dataset.view){e.preventDefault();cur=+t.dataset.view;history.replaceState(null,'','#p'+cur);open('item')}
+ else if(t.dataset.cat){cat=t.dataset.cat;renderCats();renderGrid()}
+ else if(t.dataset.fav){const id=+t.dataset.fav;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];persist();renderGrid();if(view==='item')draw()}
  else if(t.dataset.add){const id=t.dataset.add;cart[id]=(cart[id]||0)+1;persist();renderGrid();if(view)draw()}
  else if(t.dataset.inc){cart[t.dataset.inc]++;persist();draw();renderGrid()}
  else if(t.dataset.dec){const id=t.dataset.dec;if(--cart[id]<=0)delete cart[id];persist();draw();renderGrid()}
@@ -328,7 +345,8 @@ $('#cartBtn').onclick=()=>open('cart');$('#favBtn').onclick=()=>open('fav');$('#
 $('#close').onclick=closeD;$('#scrim').onclick=closeD;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view)closeD()});
 ['q','brand','sort','onlyOff'].forEach(id=>$('#'+id).addEventListener('input',renderGrid));
-setup();loadRemote();
+const fromHash=()=>{const m=location.hash.match(/^#p(\d+)$/);if(m&&P.some(x=>x.id==m[1])){cur=+m[1];open('item')}};
+setup();loadRemote().then(fromHash);
 }
 </script>
 </body>

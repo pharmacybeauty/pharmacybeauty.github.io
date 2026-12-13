@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/webp" href="logo.webp">
+<meta name="theme-color" content="#6b1e2e">
 <meta name="robots" content="noindex">
-<title>لوحة تحكم زيبا ستور</title>
+<title>لوحة تحكم فارمسي بيوتي</title>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-   [hidden]{display:none!important}
+[hidden]{display:none!important}
 /* VOICE: calm staff tool, short labels
    IDEA: the shop's back-office ledger
    PICTURE: the live orders list is the picture
-   COLOUR and TYPE: Ziba plum + gold on cream; Almarai titles, Tajawal body
+   COLOUR and TYPE: Pharmacy Beauty burgundy + gold on cream; Almarai titles, Tajawal body
    LAYOUT: top bar with tabs, one working column per tab */
-:root{color-scheme:light dark;--bg:light-dark(#faf4f0,#1a1015);--card:light-dark(#fff,#271820);--soft:light-dark(#f3e7e3,#3a2430);--ink:light-dark(#4a1832,#f6eaee);--mut:light-dark(#86606f,#c9a8b6);--plum:light-dark(#5e1f3d,#e7b6cb);--gold:#c9a24a;--line:light-dark(#ead8cf,#45293a);--ok:#1f8a4c;--bad:#c0392b}
+:root{color-scheme:light dark;--bg:light-dark(#faf4f0,#1a1015);--card:light-dark(#fff,#271820);--soft:light-dark(#f3e7e3,#3a2430);--ink:light-dark(#4a1822,#f6eaee);--mut:light-dark(#86606f,#c9a8b6);--plum:light-dark(#6b1e2e,#e9bcc4);--gold:#c9a24a;--line:light-dark(#ead8cf,#45293a);--ok:#1f8a4c;--bad:#c0392b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
@@ -68,8 +70,8 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
 </head>
 <body>
 <section id="loginView" class="login" hidden>
-  <img src="logo.png" alt="زيبا ستور">
-  <h1>لوحة تحكم زيبا ستور</h1>
+  <img src="logo.webp" alt="فارمسي بيوتي">
+  <h1>لوحة تحكم فارمسي بيوتي</h1>
   <form id="loginForm" style="display:grid;gap:12px;text-align:start">
     <label>البريد الإلكتروني<input id="em" type="email" autocomplete="username" required></label>
     <label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" required></label>
@@ -80,7 +82,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
 
 <div id="app" hidden>
 <header>
-  <div class="wrap top"><h1>زيبا ستور · الإدارة</h1><span class="sp"></span><a href="index.html" target="_blank" style="color:inherit;font-size:14px">فتح المتجر</a><button id="logout">خروج</button></div>
+  <div class="wrap top"><h1>فارمسي بيوتي · الإدارة</h1><span class="sp"></span><a href="index.html" target="_blank" style="color:inherit;font-size:14px">فتح المتجر</a><button id="logout">خروج</button></div>
   <div class="wrap"><nav class="tabs" role="tablist">
     <button role="tab" data-tab="orders" aria-selected="true">الطلبات</button>
     <button role="tab" data-tab="products" aria-selected="false">المنتجات</button>
@@ -96,6 +98,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
       <button class="btn line" id="oreload">تحديث</button>
     </div>
     <div id="olist"></div>
+    <p class="mut" style="text-align:center">الطلبات «الملغية» و«تم التسليم» تُحذف تلقائياً بعد 15 يوم من آخر تغيير لحالتها، لتوفير مساحة التخزين.</p>
   </section>
   <section id="t-products" hidden>
     <div class="bar">
@@ -133,6 +136,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
     <label>السعر (د.ع)<input id="f-price" type="number" min="0" step="250" required></label>
     <label>السعر قبل الخصم (اختياري)<input id="f-old" type="number" min="0" step="250"></label>
   </div>
+  <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-active" type="checkbox" style="width:22px;height:22px" checked> ظاهر للزبائن</label>
@@ -218,12 +222,12 @@ $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='حذف'},3000);return}
   const {error}=await SB.from('products').delete().eq('id',b.dataset.del);if(error)toast('لم يتم الحذف');else{products=products.filter(p=>p.id!=b.dataset.del);renderProducts();toast('تم الحذف')}}});
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
- $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-active').checked=p?p.active:true;$('#f-img').value='';
+ $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
- const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,active:$('#f-active').checked};
+ const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';
@@ -247,7 +251,7 @@ $('#addgov').onclick=()=>$('#fees').insertAdjacentHTML('beforeend',feeRow());
 $('#sform').addEventListener('submit',async e=>{e.preventDefault();
  const ins=[...$('#fees').querySelectorAll('input')],fees={},days={};
  for(let i=0;i<ins.length;i+=3){const g=ins[i].value.trim();if(!g)continue;fees[g]=+ins[i+1].value||0;if(ins[i+2].value.trim())days[g]=ins[i+2].value.trim()}
- const data={...settings,name:$('#s-name').value.trim()||'زيبا ستور',whatsapp:$('#s-wa').value.replace(/\D/g,''),freeOver:+$('#s-free').value||0,defDays:$('#s-days').value.trim(),cats:$('#s-cats').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),fees,days};
+ const data={...settings,name:$('#s-name').value.trim()||'فارمسي بيوتي',whatsapp:$('#s-wa').value.replace(/\D/g,''),freeOver:+$('#s-free').value||0,defDays:$('#s-days').value.trim(),cats:$('#s-cats').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),fees,days};
  const {error}=await SB.from('settings').upsert({id:1,data});
  if(error){toast('لم يتم الحفظ');return}settings=data;renderSettings();toast('تم حفظ الإعدادات')});
 }
