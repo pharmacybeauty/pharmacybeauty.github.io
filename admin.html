@@ -139,6 +139,8 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
+  <label style="display:flex;gap:8px;align-items:center"><input id="f-askc" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>اللون</b></label>
+  <label style="display:flex;gap:8px;align-items:center"><input id="f-asks" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>درجة اللون</b></label>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-active" type="checkbox" style="width:22px;height:22px" checked> ظاهر للزبائن</label>
   <p class="err" id="perr"></p>
   <div class="acts"><button class="btn" id="psave" value="save">حفظ</button><button class="btn line" value="cancel" formnovalidate>إلغاء</button></div>
@@ -193,9 +195,8 @@ function renderOrders(){
  $('#olist').innerHTML=L.length?L.map(o=>{const wa=String(o.phone||'').replace(/^0/,'964').replace(/\D/g,'');return `<article class="card">
   <div class="oh"><b>طلب ${esc(o.no)}</b><span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span><span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span><span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
   <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span> · ${esc(o.gov)}، ${esc(o.addr)}</div>
-  ${o.color||o.shade?`<div><b>اللون:</b> ${esc(o.color||'—')} · <b>درجة اللون:</b> ${esc(o.shade||'—')}</div>`:''}
   ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
-  <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} × ${esc(i.q)}</span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
+  <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} × ${esc(i.q)}${i.col||i.sh?`<br><small style="color:var(--berry,#6b1e2e);font-weight:700">${[i.col&&'اللون: '+esc(i.col),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ')}</small>`:''}</span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
   <div class="acts"><select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
   <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`}).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
 $('#oq').oninput=renderOrders;$('#ofilter').onchange=renderOrders;$('#oreload').onclick=loadOrders;
@@ -223,12 +224,12 @@ $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='حذف'},3000);return}
   const {error}=await SB.from('products').delete().eq('id',b.dataset.del);if(error)toast('لم يتم الحذف');else{products=products.filter(p=>p.id!=b.dataset.del);renderProducts();toast('تم الحذف')}}});
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
- $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-img').value='';
+ $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-askc').checked=!!p?.ask_color;$('#f-asks').checked=!!p?.ask_shade;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
- const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked};
+ const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,ask_color:$('#f-askc').checked,ask_shade:$('#f-asks').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';

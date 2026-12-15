@@ -96,6 +96,7 @@ create extension if not exists pg_cron;
 select cron.schedule('delete-old-orders', '0 0 * * *',
   $$delete from public.orders where status in ('ملغي','تم التسليم') and coalesce(status_at, created_at) < now() - interval '15 days'$$);
 
--- لون ودرجة اللون اللي يكتبها الزبون عند الطلب
-alter table orders add column if not exists color text;
-alter table orders add column if not exists shade text;
+-- منتجات تطلب من الزبون كتابة اللون / درجة اللون (تُفعّل لكل منتج من لوحة التحكم)
+-- القيم تنحفظ ويا كل منتج داخل items بالطلب (col, sh)
+alter table products add column if not exists ask_color boolean default false;
+alter table products add column if not exists ask_shade boolean default false;
