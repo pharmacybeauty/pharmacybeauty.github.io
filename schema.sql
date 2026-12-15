@@ -95,3 +95,7 @@ for each row execute function orders_touch_status();
 create extension if not exists pg_cron;
 select cron.schedule('delete-old-orders', '0 0 * * *',
   $$delete from public.orders where status in ('ملغي','تم التسليم') and coalesce(status_at, created_at) < now() - interval '15 days'$$);
+
+-- لون ودرجة اللون اللي يكتبها الزبون عند الطلب
+alter table orders add column if not exists color text;
+alter table orders add column if not exists shade text;

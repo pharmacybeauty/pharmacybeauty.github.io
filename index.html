@@ -276,6 +276,8 @@ function draw(){
    <label>رقم الهاتف<input id="fp" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXXX" value="${esc(d.p||'')}" required></label>
    <label>المحافظة<select id="fg">${Object.keys(CFG.fees).map(g=>`<option ${g===d.g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>
    <label>المنطقة وأقرب نقطة دالة<input id="fa" autocomplete="street-address" value="${esc(d.a||'')}" required></label>
+   <label>اللون (اختياري)<input id="fcol" placeholder="اكتب اللون المطلوب"></label>
+   <label>درجة اللون (اختياري)<input id="fshade" placeholder="رقم اللون أو تدرّج اللون"></label>
    <label>ملاحظات (اختياري)<textarea id="fnote"></textarea></label>
    <p class="err" id="err"></p></form>`;
   const upd=()=>{const s=sub(),g=$('#fg').value,f=fee(g,s);df.innerHTML=`<div class="sum"><span>المنتجات</span><span>${fmt(s)}</span></div><div class="sum"><span>التوصيل إلى ${esc(g)} (${esc(CFG.days[g]||CFG.defDays)})</span><span>${f?fmt(f):'مجاني'}</span></div><div class="sum total"><span>الإجمالي عند الاستلام</span><span>${fmt(s+f)}</span></div><button class="cta" id="place">تأكيد الطلب، الدفع عند الاستلام</button><button class="ghost" data-go="cart">رجوع للسلة</button>`};
@@ -288,7 +290,7 @@ function draw(){
   db.innerHTML=orders.length?orders.map(o=>`<div class="row"><div class="t"><b>طلب رقم ${esc(o.no)}</b> <span class="st">${esc(o.status)}</span><br>${esc(o.date)} · ${o.items.length} منتج · ${fmt(o.total)}</div></div>`).join(''):'<p class="empty">ما عندك طلبات سابقة على هذا الجهاز.</p>';
  }
 }
-function orderText(o){return `طلب جديد من ${CFG.name}\nرقم الطلب: ${o.no}\nالاسم: ${o.name}\nالهاتف: ${o.phone}\nالعنوان: ${o.gov} - ${o.addr}\n\n${o.items.map(i=>`• ${i.n} × ${i.q} = ${fmt(i.p*i.q)}`).join('\n')}\n\nالمنتجات: ${fmt(o.sub)}\nالتوصيل: ${o.fee?fmt(o.fee):'مجاني'}\nالإجمالي: ${fmt(o.total)}\nالدفع: عند الاستلام${o.note?`\nملاحظات: ${o.note}`:''}`}
+function orderText(o){return `طلب جديد من ${CFG.name}\nرقم الطلب: ${o.no}\nالاسم: ${o.name}\nالهاتف: ${o.phone}\nالعنوان: ${o.gov} - ${o.addr}\n\n${o.items.map(i=>`• ${i.n} × ${i.q} = ${fmt(i.p*i.q)}`).join('\n')}\n\nالمنتجات: ${fmt(o.sub)}\nالتوصيل: ${o.fee?fmt(o.fee):'مجاني'}\nالإجمالي: ${fmt(o.total)}\nالدفع: عند الاستلام${o.color?`\nاللون: ${o.color}`:''}${o.shade?`\nدرجة اللون: ${o.shade}`:''}${o.note?`\nملاحظات: ${o.note}`:''}`}
 
 async function place(){
  const n=$('#fn').value.trim(),p=$('#fp').value.replace(/\s/g,''),g=$('#fg').value,a=$('#fa').value.trim();
@@ -296,10 +298,10 @@ async function place(){
  if(!/^(07\d{9}|\+?9647\d{9})$/.test(p)){$('#err').textContent='رقم الهاتف غير صحيح، اكتبه مثل 07XXXXXXXXX.';return}
  save('ak_addr',{n,p,g,a});
  const s=sub(),f=fee(g,s),now=new Date();
- const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==id);return{n:x.n,p:x.p,q}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
+ const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,color:$('#fcol').value.trim(),shade:$('#fshade').value.trim(),note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==id);return{n:x.n,p:x.p,q}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
  const btn=$('#place');
  if(SB){btn.disabled=true;btn.textContent='جاري الإرسال...';
-  const {error}=await SB.from('orders').insert({no:o.no,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,note:o.note,items:o.items,sub:o.sub,fee:o.fee,total:o.total});
+  const {error}=await SB.from('orders').insert({no:o.no,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,color:o.color||null,shade:o.shade||null,note:o.note,items:o.items,sub:o.sub,fee:o.fee,total:o.total});
   if(error){btn.disabled=false;btn.textContent='تأكيد الطلب، الدفع عند الاستلام';$('#err').textContent='ما وصل الطلب، تأكد من الإنترنت وحاول مرة ثانية.';return}
   o.saved=true;o.status='جديد'}
  orders.unshift(o);cart={};persist();renderGrid();open('done');

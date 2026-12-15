@@ -193,6 +193,7 @@ function renderOrders(){
  $('#olist').innerHTML=L.length?L.map(o=>{const wa=String(o.phone||'').replace(/^0/,'964').replace(/\D/g,'');return `<article class="card">
   <div class="oh"><b>طلب ${esc(o.no)}</b><span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span><span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span><span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
   <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span> · ${esc(o.gov)}، ${esc(o.addr)}</div>
+  ${o.color||o.shade?`<div><b>اللون:</b> ${esc(o.color||'—')} · <b>درجة اللون:</b> ${esc(o.shade||'—')}</div>`:''}
   ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} × ${esc(i.q)}</span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
   <div class="acts"><select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
