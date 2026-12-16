@@ -46,6 +46,7 @@ main{padding:20px 0 60px}
 .pill{font-size:13px;border-radius:8px;padding:2px 10px;background:var(--soft);white-space:nowrap}
 .pill.جديد{background:var(--gold);color:#2b0f1c}.pill.ملغي{background:var(--bad);color:#fff}.pill.تم{background:var(--ok);color:#fff}
 .items{margin:8px 0;padding:0;list-style:none;font-size:15px}.items li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.ith{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none;border:1px solid var(--line);cursor:zoom-in}.ith.no{display:grid;place-items:center;font-size:10px;color:var(--mut);cursor:default}.iname{display:flex;gap:10px;align-items:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.acts select{width:auto}
 .acts a{color:var(--plum);font-weight:700}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -186,6 +187,7 @@ async function loadOrders(){
  const {data,error}=await SB.from('orders').select('*').order('created_at',{ascending:false}).limit(500);
  if(error){$('#olist').innerHTML='<p class="empty">تعذّر تحميل الطلبات.</p>';return}
  orders=data;renderOrders()}
+function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.find(x=>x.name===i.n);const u=p&&p.image_url;return u?`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="ith" src="${esc(u)}" alt="" loading="lazy"></a>`:'<span class="ith no">بدون صورة</span>'}
 function renderOrders(){
  const today=new Date().toDateString();
  const tday=orders.filter(o=>new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
@@ -196,7 +198,7 @@ function renderOrders(){
   <div class="oh"><b>طلب ${esc(o.no)}</b><span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span><span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span><span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
   <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span> · ${esc(o.gov)}، ${esc(o.addr)}</div>
   ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
-  <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} × ${esc(i.q)}${i.col||i.sh?`<br><small style="color:var(--berry,#6b1e2e);font-weight:700">${[i.col&&'اللون: '+esc(i.col),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ')}</small>`:''}</span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
+  <ul class="items">${(o.items||[]).map(i=>`<li><span class="iname">${itemImg(i)}<span>${esc(i.n)} × ${esc(i.q)}${i.col||i.sh?`<br><small style="color:var(--berry,#6b1e2e);font-weight:700">${[i.col&&'اللون: '+esc(i.col),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ')}</small>`:''}</span></span><span>${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
   <div class="acts"><select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
   <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`}).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
 $('#oq').oninput=renderOrders;$('#ofilter').onchange=renderOrders;$('#oreload').onclick=loadOrders;
@@ -208,7 +210,7 @@ $('#olist').addEventListener('change',async e=>{const id=e.target.dataset.st;if(
 async function loadProducts(){
  const {data,error}=await SB.from('products').select('*').order('created_at',{ascending:false});
  if(error){$('#plist').innerHTML='<p class="empty">تعذّر تحميل المنتجات.</p>';return}
- products=data;renderProducts();$('#brands').innerHTML=[...new Set(products.map(p=>p.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}
+ products=data;renderProducts();if(orders.length)renderOrders();$('#brands').innerHTML=[...new Set(products.map(p=>p.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}
 function renderProducts(){
  const q=$('#pq').value.trim(),c=$('#pcat').value;
  const L=products.filter(p=>(!c||p.category===c)&&(!q||(p.name+' '+p.brand).includes(q)));

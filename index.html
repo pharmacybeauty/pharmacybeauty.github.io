@@ -303,7 +303,7 @@ async function place(){
  if(!/^(07\d{9}|\+?9647\d{9})$/.test(p)){$('#err').textContent='رقم الهاتف غير صحيح، اكتبه مثل 07XXXXXXXXX.';return}
  save('ak_addr',{n,p,g,a});
  const s=sub(),f=fee(g,s),now=new Date();
- const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==pid(id)),op=kopt(id);return{n:x.n,p:x.p,q,...(op.col&&{col:op.col}),...(op.sh&&{sh:op.sh})}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
+ const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==pid(id)),op=kopt(id);return{id:x.id,n:x.n,p:x.p,q,...(op.col&&{col:op.col}),...(op.sh&&{sh:op.sh})}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
  const btn=$('#place');
  if(SB){btn.disabled=true;btn.textContent='جاري الإرسال...';
   const {error}=await SB.from('orders').insert({no:o.no,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,note:o.note,items:o.items,sub:o.sub,fee:o.fee,total:o.total});
