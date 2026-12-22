@@ -51,7 +51,7 @@ main{padding:20px 0 60px}
 .acts a{color:var(--plum);font-weight:700}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
 .thumb{width:64px;height:64px;border-radius:12px;background:var(--soft);object-fit:cover;display:grid;place-items:center;color:var(--mut);font-size:12px}
-.off{opacity:.5}
+.off{opacity:.5}.pill.so{background:var(--bad);color:#fff}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fees{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px;gap:8px;align-items:center}
 .fees .h{font-size:14px;color:var(--mut)}
@@ -142,6 +142,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <div id="f-prev" class="mut"></div>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-askc" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>اللون</b></label>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-asks" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>درجة اللون</b></label>
+  <label style="display:flex;gap:8px;align-items:center"><input id="f-sold" type="checkbox" style="width:22px;height:22px"> إظهار ملاحظة <b>«نفذ المنتج حالياً»</b></label>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-active" type="checkbox" style="width:22px;height:22px" checked> ظاهر للزبائن</label>
   <p class="err" id="perr"></p>
   <div class="acts"><button class="btn" id="psave" value="save">حفظ</button><button class="btn line" value="cancel" formnovalidate>إلغاء</button></div>
@@ -216,22 +217,23 @@ function renderProducts(){
  const L=products.filter(p=>(!c||p.category===c)&&(!q||(p.name+' '+p.brand).includes(q)));
  $('#plist').innerHTML=L.length?L.map(p=>`<article class="card prow ${p.active?'':'off'}">
   ${p.image_url?`<img class="thumb" src="${esc(p.image_url)}" alt="">`:'<div class="thumb">بدون صورة</div>'}
-  <div><b>${esc(p.name)}</b><div class="mut">${esc(p.brand)} · ${esc(p.category)}${p.active?'':' · مخفي'}</div><div>${fmt(p.price)} ${p.old_price?`<s class="mut">${fmt(p.old_price)}</s>`:''}</div></div>
-  <div class="acts"><button class="btn line" data-edit="${p.id}">تعديل</button><button class="btn line" data-toggle="${p.id}">${p.active?'إخفاء':'إظهار'}</button><button class="btn red" data-del="${p.id}">حذف</button></div></article>`).join(''):'<p class="empty">لا توجد منتجات بعد. أضف أول منتج من زر «منتج جديد».</p>'}
+  <div><b>${esc(p.name)}</b><div class="mut">${esc(p.brand)} · ${esc(p.category)}${p.active?'':' · مخفي'}</div><div>${fmt(p.price)} ${p.old_price?`<s class="mut">${fmt(p.old_price)}</s>`:''} ${p.sold_out?'<span class="pill so">نفذ المنتج حالياً</span>':''}</div></div>
+  <div class="acts"><button class="btn line" data-edit="${p.id}">تعديل</button><button class="btn line" data-sold="${p.id}">${p.sold_out?'إزالة ملاحظة النفاذ':'نفذ المنتج'}</button><button class="btn line" data-toggle="${p.id}">${p.active?'إخفاء':'إظهار'}</button><button class="btn red" data-del="${p.id}">حذف</button></div></article>`).join(''):'<p class="empty">لا توجد منتجات بعد. أضف أول منتج من زر «منتج جديد».</p>'}
 $('#pq').oninput=renderProducts;$('#pcat').onchange=renderProducts;
 $('#padd').onclick=()=>openP(null);
 $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.edit)openP(products.find(p=>p.id==b.dataset.edit));
+ else if(b.dataset.sold){const p=products.find(x=>x.id==b.dataset.sold),v=!p.sold_out;b.disabled=true;const {error}=await SB.from('products').update({sold_out:v}).eq('id',p.id);if(error){b.disabled=false;toast('لم يتم الحفظ')}else{p.sold_out=v;renderProducts();toast(v?'أضيفت ملاحظة «نفذ المنتج حالياً»':'أزيلت الملاحظة، المنتج متوفر')}}
  else if(b.dataset.toggle){const p=products.find(x=>x.id==b.dataset.toggle);const {error}=await SB.from('products').update({active:!p.active}).eq('id',p.id);if(!error){p.active=!p.active;renderProducts()}}
  else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='حذف'},3000);return}
   const {error}=await SB.from('products').delete().eq('id',b.dataset.del);if(error)toast('لم يتم الحذف');else{products=products.filter(p=>p.id!=b.dataset.del);renderProducts();toast('تم الحذف')}}});
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
- $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-askc').checked=!!p?.ask_color;$('#f-asks').checked=!!p?.ask_shade;$('#f-img').value='';
+ $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-askc').checked=!!p?.ask_color;$('#f-asks').checked=!!p?.ask_shade;$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
- const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,ask_color:$('#f-askc').checked,ask_shade:$('#f-asks').checked};
+ const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,ask_color:$('#f-askc').checked,ask_shade:$('#f-asks').checked,sold_out:$('#f-sold').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';
