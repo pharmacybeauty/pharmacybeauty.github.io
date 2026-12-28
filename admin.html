@@ -152,7 +152,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
-  <div class="lists"><b>قوائم يختار منها الزبون</b><span class="mut">فعّل القائمة التي تحتاجها واكتب كل خيار بسطر. إذا تركتها فارغة يكتب الزبون بنفسه.</span>
+  <div class="lists"><b>قوائم يختار منها الزبون</b><span class="mut">فعّل القائمة التي تحتاجها واكتب كل خيار بسطر. كل خيار يظهر للزبون كزر يضغط عليه.</span>
     <label class="ck"><input id="f-askc" type="checkbox"> قائمة <b>الألوان</b></label>
     <textarea id="f-lc" aria-label="خيارات الألوان" placeholder="أحمر
 وردي
@@ -318,7 +318,7 @@ function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'م
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
-// تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر التصغير تُرفع الصورة كما هي.
+// تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر فتح الصورة (مثل HEIC) لا تُرفع، لأنها لن تظهر للزبائن أيضاً.
 async function shrink(file){
  const src=URL.createObjectURL(file);
  try{const im=new Image();im.src=src;await im.decode();
@@ -329,12 +329,14 @@ async function shrink(file){
   let b=await enc('image/webp');
   if(b?.type!=='image/webp'){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);b=await enc('image/jpeg')}
   return b&&b.size<file.size?b:file}
- catch(e){return file}
+ catch(e){throw Object.assign(new Error('image'),{ar:'تعذّر فتح هذه الصورة. احفظها بصيغة JPG أو PNG ثم حاول مرة ثانية.'})}
  finally{URL.revokeObjectURL(src)}}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
  const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,...Object.fromEntries(LISTS.flatMap(([k,ask,opts])=>[[ask,$('#f-ask'+k).checked],[opts,parseList($('#f-l'+k).value)]])),sold_out:$('#f-sold').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
+ const bare=LISTS.find(([,ask,opts])=>row[ask]&&!row[opts].length);
+ if(bare){$('#perr').textContent='اكتب خيارات القائمة المفعّلة، أو ألغِ تفعيلها.';$('#f-l'+bare[0]).focus();return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';
  try{const pic=$('#f-img').files[0];
   if(pic){const file=await shrink(pic);const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file===pic?(pic.name.split('.').pop()||'jpg').toLowerCase():file.type==='image/webp'?'webp':'jpg');
@@ -342,7 +344,7 @@ $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')r
    row.image_url=SB.storage.from('products').getPublicUrl(path).data.publicUrl}
   const r=editing?await SB.from('products').update(row).eq('id',editing.id):await SB.from('products').insert(row);
   if(r.error)throw r.error;$('#pdlg').close();toast('تم حفظ المنتج');loadProducts()}
- catch(err){$('#perr').textContent='لم يتم الحفظ، حاول مرة ثانية.'}
+ catch(err){$('#perr').textContent=err.ar||'لم يتم الحفظ، حاول مرة ثانية.'}
  finally{btn.disabled=false;btn.textContent='حفظ'}});
 
 // ===== الإعدادات =====

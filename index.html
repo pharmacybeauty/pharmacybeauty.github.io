@@ -107,7 +107,7 @@ form.co textarea{height:80px;padding:10px 12px}
 .pd .big{aspect-ratio:1;border-radius:18px;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.pd .big svg{width:70%;height:70%}
 .pd h3{font:800 21px/1.35 Almarai,sans-serif;margin:4px 0 8px}.pd .price{margin:0 0 14px}.pd .price b{font-size:20px}
 .pd .desc{white-space:pre-line;font-size:16px;line-height:1.8;border-top:1px solid var(--line);padding-top:12px}.pd .desc h4{margin:0 0 6px;font:700 16px Almarai,sans-serif;color:var(--berry)}
-.pd .opts{display:grid;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft)}.pd .opts label{display:grid;gap:4px;font-size:15px;font-weight:700}.pd .opts input,.pd .opts select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.pd .opts{display:grid;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft)}.pd .opts fieldset{border:0;margin:0;padding:0;min-width:0}.pd .opts legend{font-size:15px;font-weight:700;margin-bottom:8px;padding:0}.pd .ch{display:flex;flex-wrap:wrap;gap:8px}.pd .ch label{position:relative;cursor:pointer}.pd .ch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.pd .ch span{display:grid;place-items:center;min-width:48px;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}.pd .ch input:checked+span{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}.pd .ch input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 .pd .cat{display:inline-block;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 10px;margin-inline-start:6px}
 .p .art,.pd .big{position:relative}.so{position:absolute;inset-inline:0;bottom:0;background:#a3202f;color:#fff;font:700 15px/1.3 Tajawal,sans-serif;text-align:center;padding:8px 6px}.pd .so{font-size:18px;padding:12px}.sold .art img,.sold .art svg,.pd .big.sold img,.pd .big.sold svg{opacity:.55}.add:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}.ghost:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero .shelf{max-height:200px}.search{order:3;flex-basis:100%;max-width:none}.hd{flex-wrap:wrap;height:auto;padding-block:10px}}
@@ -253,10 +253,11 @@ function badges(){const n=nItems();$('#cartN').hidden=!n;$('#cartN').textContent
 const pid=k=>+String(k).split('~')[0];
 const kopt=k=>{const a=String(k).split('~');return{col:a[1]||'',sh:a[2]||'',num:a[3]||''}};
 const cnt=id=>Object.entries(cart).reduce((s,[k,q])=>s+(pid(k)==id?q:0),0);
-const needs=x=>x.ac||x.an||x.as;
-// قوائم الاختيار: [مفعّلة, الحقل, العنوان, الخيارات]. إذا كانت القائمة فارغة يكتب الزبون بنفسه
-const OPT=x=>[[x.ac,'ocol','اللون',x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]);
-const optField=([,id,t,L])=>`<label>${t}${L&&L.length?`<select id="${id}"><option value="">اختر ${t}</option>${L.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`:`<input id="${id}" placeholder="اكتب ${t}">`}</label>`;
+const needs=x=>OPT(x).length>0;
+// قوائم الاختيار: [مفعّلة, الحقل, العنوان, الخيارات]. القائمة الفارغة لا تظهر للزبون
+const OPT=x=>[[x.ac,'ocol','اللون',x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]&&o[3].length);
+const picked=id=>$(`input[name="${id}"]:checked`)?.value||'';
+const optField=([,id,t,L])=>`<fieldset><legend>اختر ${t}</legend><div class="ch">${L.map(v=>`<label><input type="radio" name="${id}" value="${esc(v)}"${picked(id)===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`;
 const optTxt=o=>[o.col&&'اللون: '+o.col,o.num&&'رقم اللون: '+o.num,o.sh&&'درجة اللون: '+o.sh].filter(Boolean).join('، ');
 function persist(){save('ak_cart',cart);save('ak_favs',favs);save('ak_orders',orders);badges()}
 
@@ -345,15 +346,15 @@ function setup(){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.view){e.preventDefault();cur=+t.dataset.view;history.replaceState(null,'','#p'+cur);open('item')}
+ if(t.dataset.view){e.preventDefault();$('#db').innerHTML='';cur=+t.dataset.view;history.replaceState(null,'','#p'+cur);open('item')}
  else if(t.dataset.cat){cat=t.dataset.cat;renderCats();renderGrid()}
  else if(t.dataset.fav){const id=+t.dataset.fav;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];persist();renderGrid();if(view==='item')draw()}
  else if(t.dataset.add){let id=t.dataset.add;const x=P.find(p=>p.id==id);
   if(x&&needs(x)){if(view!=='item'){cur=x.id;open('item');return}
-   const v=k=>($('#'+k)?.value||'').trim().replace(/~/g,'-'),miss=OPT(x).find(o=>!v(o[1]));
-   if(miss){$('#oerr').textContent=`${miss[3]&&miss[3].length?'اختر':'اكتب'} ${miss[2]} أولاً.`;$('#'+miss[1]).focus();return}
+   const v=k=>picked(k).trim().replace(/~/g,'-'),miss=OPT(x).find(o=>!v(o[1]));
+   if(miss){$('#oerr').textContent=`اختر ${miss[2]} أولاً.`;$(`input[name="${miss[1]}"]`).focus();return}
    id=[x.id,v('ocol'),v('osh'),v('onum')].join('~')}
-  cart[id]=(cart[id]||0)+1;persist();renderGrid();if(view)draw()}
+  cart[id]=(cart[id]||0)+1;if(view==='item')$('#db').innerHTML='';persist();renderGrid();if(view)draw()}
  else if(t.dataset.inc){cart[t.dataset.inc]++;persist();draw();renderGrid()}
  else if(t.dataset.dec){const id=t.dataset.dec;if(--cart[id]<=0)delete cart[id];persist();draw();renderGrid()}
  else if(t.dataset.go){view=t.dataset.go;draw()}
