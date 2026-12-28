@@ -318,13 +318,26 @@ function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'م
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
+// تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر التصغير تُرفع الصورة كما هي.
+async function shrink(file){
+ const src=URL.createObjectURL(file);
+ try{const im=new Image();im.src=src;await im.decode();
+  const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);
+  const enc=t=>new Promise(r=>c.toBlob(r,t,.8));
+  let b=await enc('image/webp');
+  if(b?.type!=='image/webp'){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);b=await enc('image/jpeg')}
+  return b&&b.size<file.size?b:file}
+ catch(e){return file}
+ finally{URL.revokeObjectURL(src)}}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
  const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,...Object.fromEntries(LISTS.flatMap(([k,ask,opts])=>[[ask,$('#f-ask'+k).checked],[opts,parseList($('#f-l'+k).value)]])),sold_out:$('#f-sold').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';
- try{const file=$('#f-img').files[0];
-  if(file){const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file.name.split('.').pop()||'jpg').toLowerCase();
+ try{const pic=$('#f-img').files[0];
+  if(pic){const file=await shrink(pic);const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file===pic?(pic.name.split('.').pop()||'jpg').toLowerCase():file.type==='image/webp'?'webp':'jpg');
    const up=await SB.storage.from('products').upload(path,file,{cacheControl:'31536000'});if(up.error)throw up.error;
    row.image_url=SB.storage.from('products').getPublicUrl(path).data.publicUrl}
   const r=editing?await SB.from('products').update(row).eq('id',editing.id):await SB.from('products').insert(row);
