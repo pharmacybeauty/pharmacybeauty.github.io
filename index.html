@@ -245,7 +245,7 @@ function card(x){return `<article class="p${x.so?' sold':''}">${x.o?`<span class
  <button class="art" data-view="${x.id}" aria-label="تفاصيل ${esc(x.n)}${x.so?'، '+SO:''}">${art(x)}${soTag(x)}</button>
  <div class="body"><span class="brand">${esc(x.b)}</span><h3><a href="#p${x.id}" data-view="${x.id}">${esc(x.n)}</a></h3>
  <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s>`:''}</div>
- ${x.so?`<button class="add" disabled>غير متوفر</button>`:needs(x)?`<button class="add" data-view="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')، اختر لون ثاني':'اختر اللون وأضف للسلة'}</button>`:`<button class="add" data-add="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')':'أضف للسلة'}</button>`}</div></article>`}
+ ${x.so?`<button class="add" disabled>غير متوفر</button>`:needs(x)?`<button class="add" data-view="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')، اختر '+(kind(x.n)==='اللون'?'لون ثاني':'رائحة ثانية'):`اختر ${kind(x.n)} وأضف للسلة`}</button>`:`<button class="add" data-add="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')':'أضف للسلة'}</button>`}</div></article>`}
 
 function renderGrid(){
  const q=$('#q').value.trim(),br=$('#brand').value,so=$('#sort').value,oo=$('#onlyOff').checked;
@@ -263,15 +263,17 @@ const kopt=k=>{const a=String(k).split('~');return{col:a[1]||'',sh:a[2]||'',num:
 const cnt=id=>Object.entries(cart).reduce((s,[k,q])=>s+(pid(k)==id?q:0),0);
 const needs=x=>OPT(x).length>0;
 // قوائم الاختيار: [مفعّلة, الحقل, العنوان, الخيارات]. القائمة الفارغة لا تظهر للزبون
-const OPT=x=>[[x.ac,'ocol','اللون',x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]&&o[3].length);
+// المنتجات المعطرة تختلف بالرائحة لا باللون
+const kind=n=>/عطر|عطير/.test(n||'')?'الرائحة':'اللون';
+const OPT=x=>[[x.ac,'ocol',kind(x.n),x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]&&o[3].length);
 const picked=id=>$(`input[name="${id}"]:checked`)?.value||'';
 const optField=([,id,t,L])=>`<fieldset><legend>اختر ${t}</legend><div class="ch">${L.map(v=>`<label><input type="radio" name="${id}" value="${esc(v)}"${picked(id)===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`;
-const optTxt=o=>[o.col&&'اللون: '+o.col,o.num&&'رقم اللون: '+o.num,o.sh&&'درجة اللون: '+o.sh].filter(Boolean).join('، ');
+const optTxt=o=>[o.col&&kind(o.n)+': '+o.col,o.num&&'رقم اللون: '+o.num,o.sh&&'درجة اللون: '+o.sh].filter(Boolean).join('، ');
 function persist(){save('ak_cart',cart);save('ak_favs',favs);save('ak_orders',orders);badges()}
 
 function open(v){view=v;$('#drawer').classList.add('on');$('#scrim').classList.add('on');draw();$('#close').focus()}
 function closeD(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');if(view==='item'&&location.hash)history.replaceState(null,'',location.pathname+location.search);view=''}
-function lines(){return Object.entries(cart).map(([id,q])=>{const x=P.find(p=>p.id==pid(id)),ot=optTxt(kopt(id));return x?`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}${ot?`<br><small style="color:var(--mut)">${esc(ot)}</small>`:''}<br><b>${fmt(x.p*q)}</b></div><div class="qty"><button data-inc="${esc(id)}" aria-label="زيادة">+</button><span>${q}</span><button data-dec="${esc(id)}" aria-label="نقصان">−</button></div></div>`:''}).join('')}
+function lines(){return Object.entries(cart).map(([id,q])=>{const x=P.find(p=>p.id==pid(id)),ot=optTxt({...kopt(id),n:x?.n});return x?`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}${ot?`<br><small style="color:var(--mut)">${esc(ot)}</small>`:''}<br><b>${fmt(x.p*q)}</b></div><div class="qty"><button data-inc="${esc(id)}" aria-label="زيادة">+</button><span>${q}</span><button data-dec="${esc(id)}" aria-label="نقصان">−</button></div></div>`:''}).join('')}
 function freeBox(s){if(!CFG.freeOver)return'';const r=CFG.freeOver-s;return `<div class="free">${r>0?`أضف ${fmt(r)} وخلي التوصيل مجاني`:'مبروك، التوصيل عليك مجاني'}<div class="bar"><i style="width:${Math.min(100,s/CFG.freeOver*100)}%"></i></div></div>`}
 function fee(g,s){return CFG.freeOver&&s>=CFG.freeOver?0:(CFG.fees[g]??0)}
 
@@ -283,7 +285,7 @@ function draw(){
   df.innerHTML=`<div class="sum total"><span>المجموع</span><span>${fmt(s)}</span></div><button class="cta" data-go="checkout">إتمام الطلب</button>`;
  }else if(view==='fav'){$('#dt').textContent='المفضلة';
   const L=P.filter(x=>favs.includes(x.id));
-  db.innerHTML=L.length?L.map(x=>`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}<br><b>${fmt(x.p)}</b></div>${x.so?`<button class="ghost" disabled>${SO}</button>`:`<button class="ghost" ${needs(x)?'data-view':'data-add'}="${x.id}">${needs(x)?'اختر اللون':'أضف للسلة'}</button>`}</div>`).join(''):'<p class="empty">ما عندك منتجات بالمفضلة بعد. اضغط القلب على أي منتج.</p>';
+  db.innerHTML=L.length?L.map(x=>`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}<br><b>${fmt(x.p)}</b></div>${x.so?`<button class="ghost" disabled>${SO}</button>`:`<button class="ghost" ${needs(x)?'data-view':'data-add'}="${x.id}">${needs(x)?'اختر '+kind(x.n):'أضف للسلة'}</button>`}</div>`).join(''):'<p class="empty">ما عندك منتجات بالمفضلة بعد. اضغط القلب على أي منتج.</p>';
  }else if(view==='item'){const x=P.find(p=>p.id==cur);if(!x){closeD();return}$('#dt').textContent='تفاصيل المنتج';
   db.innerHTML=`<div class="pd">${x.img&&x.img2?`${x.so?`<div class="so" style="position:static;border-radius:12px;margin-bottom:8px">${SO}</div>`:''}<div class="big two${x.so?' sold':''}" id="shots">${art(x)}${art({...x,img:x.img2})}</div><div class="shots"><button type="button" data-shot="0" aria-pressed="true">الصورة 1</button><button type="button" data-shot="1" aria-pressed="false">الصورة 2</button></div>`:`<div class="big${x.so?' sold':''}">${art(x)}${soTag(x)}</div>`}<span class="brand">${esc(x.b)}</span>${x.c?`<span class="cat">${esc(x.c)}</span>`:''}<h3>${esc(x.n)}</h3>
    <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s> <span class="st">خصم ${off(x)}%</span>`:''}</div>

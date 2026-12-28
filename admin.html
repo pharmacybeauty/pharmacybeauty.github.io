@@ -234,7 +234,7 @@ function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.f
 const waLink=ph=>'https://wa.me/'+esc(String(ph||'').replace(/^0/,'964').replace(/\D/g,''));
 const manual=o=>String(o.no).startsWith('D');
 const owed=o=>Math.max(0,(o.total||0)-(o.paid||0));
-function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=[i.col&&'اللون: '+esc(i.col),i.num&&'رقم اللون: '+esc(i.num),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ');return `<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${t?`<br><small style="color:var(--plum);font-weight:700">${t}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`}).join('')}${manual(o)?'':`<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li>`}</ul>`}
+function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=[i.col&&(/عطر|عطير/.test(i.n||'')?'الرائحة: ':'اللون: ')+esc(i.col),i.num&&'رقم اللون: '+esc(i.num),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ');return `<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${t?`<br><small style="color:var(--plum);font-weight:700">${t}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`}).join('')}${manual(o)?'':`<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li>`}</ul>`}
 const stSel=o=>`<select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`;
 const pill=o=>`<span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>`;
 const when=o=>`<span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span>`;
