@@ -1,5 +1,6 @@
 """ينسخ صور المنتجات من Supabase إلى images/products. لا يحذف شيئاً ولا يعدّل القاعدة."""
 import json, pathlib, re, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 cfg = (ROOT / 'config.js').read_text(encoding='utf-8')
@@ -34,15 +35,19 @@ for row in rows:
     name = u[len(BASE):] if u.startswith(BASE) else ''
     if SAFE.fullmatch(name):
         jobs.append((u, ROOT / 'images/products' / name))
-new = failed = 0
-for u, dest in jobs:
-    if dest.exists():
-        continue
+
+
+def fetch(job):
     try:
-        save(u, dest)
-        new += 1
+        save(*job)
+        return True
     except Exception as e:
-        failed += 1
-        print('failed:', dest.name, e)
+        print('failed:', job[1].name, e)
+        return False
+
+
+with ThreadPoolExecutor(8) as pool:
+    results = list(pool.map(fetch, [j for j in jobs if not j[1].exists()]))
+new, failed = results.count(True), results.count(False)
 print(f'products={len(rows)} new={new} failed={failed}')
 sys.exit(1 if failed and not new else 0)
