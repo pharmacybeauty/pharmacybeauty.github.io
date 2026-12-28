@@ -62,6 +62,8 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
 .login{max-width:380px;margin:12vh auto;padding:24px;display:grid;gap:14px;text-align:center}
 .login img{width:110px;height:110px;margin:0 auto;border-radius:50%}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.lists{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--soft)}.lists .ck{display:flex;gap:8px;align-items:center}.lists .ck input{width:22px;height:22px}.lists textarea{height:110px}
+.debt .oh b{font-size:18px}.owe{margin-inline-start:auto;font-weight:700;color:var(--bad)}.sub{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.acts input.pay{width:130px;height:44px}
 .empty{text-align:center;color:var(--mut);padding:30px 0}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}.fees{grid-template-columns:minmax(0,1fr) 90px 90px}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .acts{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -86,6 +88,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <div class="wrap top"><h1>فارمسي بيوتي · الإدارة</h1><span class="sp"></span><a href="index.html" target="_blank" style="color:inherit;font-size:14px">فتح المتجر</a><button id="logout">خروج</button></div>
   <div class="wrap"><nav class="tabs" role="tablist">
     <button role="tab" data-tab="orders" aria-selected="true">الطلبات</button>
+    <button role="tab" data-tab="debts" aria-selected="false">الديون</button>
     <button role="tab" data-tab="products" aria-selected="false">المنتجات</button>
     <button role="tab" data-tab="settings" aria-selected="false">التوصيل والإعدادات</button>
   </nav></div>
@@ -99,7 +102,16 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
       <button class="btn line" id="oreload">تحديث</button>
     </div>
     <div id="olist"></div>
-    <p class="mut" style="text-align:center">الطلبات «الملغية» و«تم التسليم» تُحذف تلقائياً بعد 15 يوم من آخر تغيير لحالتها، لتوفير مساحة التخزين.</p>
+    <p class="mut" style="text-align:center">طلبات «تم التسليم» تُحذف نهائياً بعد 24 ساعة من التسليم، و«الملغية» بعد 15 يوم. طلبات الديون لا تُحذف حتى تُسدَّد.</p>
+  </section>
+  <section id="t-debts" hidden>
+    <div class="stats" id="dstats"></div>
+    <div class="bar">
+      <input id="dq" type="search" placeholder="ابحث بالاسم أو الهاتف أو رقم الطلب">
+      <button class="btn gold" id="dadd">+ دين جديد</button>
+    </div>
+    <div id="dlist"></div>
+    <p class="mut" style="text-align:center">لنقل طلب إلى هنا اضغط «نقل إلى الديون» داخل الطلب. الدين يبقى محفوظاً حتى يُسدَّد كاملاً، ثم يُحذف بعد 24 ساعة إذا كان مُسلَّماً.</p>
   </section>
   <section id="t-products" hidden>
     <div class="bar">
@@ -140,12 +152,33 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
-  <label style="display:flex;gap:8px;align-items:center"><input id="f-askc" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>اللون</b></label>
-  <label style="display:flex;gap:8px;align-items:center"><input id="f-asks" type="checkbox" style="width:22px;height:22px"> يطلب من الزبون كتابة <b>درجة اللون</b></label>
+  <div class="lists"><b>قوائم يختار منها الزبون</b><span class="mut">فعّل القائمة التي تحتاجها واكتب كل خيار بسطر. إذا تركتها فارغة يكتب الزبون بنفسه.</span>
+    <label class="ck"><input id="f-askc" type="checkbox"> قائمة <b>الألوان</b></label>
+    <textarea id="f-lc" aria-label="خيارات الألوان" placeholder="أحمر
+وردي
+بني" hidden></textarea>
+    <label class="ck"><input id="f-askn" type="checkbox"> قائمة <b>أرقام الألوان</b></label>
+    <textarea id="f-ln" aria-label="خيارات أرقام الألوان" placeholder="201
+202
+203" hidden></textarea>
+    <label class="ck"><input id="f-asks" type="checkbox"> قائمة <b>درجات اللون</b></label>
+    <textarea id="f-ls" aria-label="خيارات درجات اللون" placeholder="فاتح
+متوسط
+غامق" hidden></textarea>
+  </div>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-sold" type="checkbox" style="width:22px;height:22px"> إظهار ملاحظة <b>«نفذ المنتج حالياً»</b></label>
   <label style="display:flex;gap:8px;align-items:center"><input id="f-active" type="checkbox" style="width:22px;height:22px" checked> ظاهر للزبائن</label>
   <p class="err" id="perr"></p>
   <div class="acts"><button class="btn" id="psave" value="save">حفظ</button><button class="btn line" value="cancel" formnovalidate>إلغاء</button></div>
+</form></dialog>
+<dialog id="ddlg"><form class="dlg" id="dform" method="dialog">
+  <h2 style="font-size:20px">دين جديد</h2>
+  <label>اسم الزبون<input id="d-name" required></label>
+  <label>رقم الهاتف<input id="d-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXXX" required></label>
+  <label>المبلغ (د.ع)<input id="d-amt" type="number" min="1" step="1" inputmode="numeric" required></label>
+  <label>التفاصيل (اختياري)<input id="d-note" placeholder="مثال: كريم أساس وحمرة"></label>
+  <p class="err" id="derr"></p>
+  <div class="acts"><button class="btn" id="dsave" value="save">حفظ</button><button class="btn line" value="cancel" formnovalidate>إلغاء</button></div>
 </form></dialog>
 <datalist id="brands"></datalist>
 <div class="toast" id="toast" role="status"></div>
@@ -177,41 +210,90 @@ $('#logout').onclick=()=>SB.auth.signOut();
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['orders','products','settings'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.tab)});
+ ['orders','debts','products','settings'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.tab)});
 
 async function loadAll(){await loadSettings();await Promise.all([loadOrders(),loadProducts()]);
- SB.channel('orders').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{loadOrders();toast('وصل طلب جديد')}).subscribe()}
+ SB.channel('orders').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},e=>{loadOrders();if(!e.new?.is_debt)toast('وصل طلب جديد')}).subscribe()}
 
 // ===== الطلبات =====
 $('#ofilter').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
 async function loadOrders(){
- const {data,error}=await SB.from('orders').select('*').order('created_at',{ascending:false}).limit(500);
- if(error){$('#olist').innerHTML='<p class="empty">تعذّر تحميل الطلبات.</p>';return}
- orders=data;renderOrders()}
+ const T=()=>SB.from('orders').select('*').order('created_at',{ascending:false});
+ const [a,b]=await Promise.all([T().eq('is_debt',false).limit(500),T().eq('is_debt',true).limit(1000)]);
+ if(a.error||b.error){$('#olist').innerHTML=$('#dlist').innerHTML='<p class="empty">تعذّر تحميل الطلبات.</p>';return}
+ orders=[...a.data,...b.data];renderAll()}
+const renderAll=()=>{renderOrders();renderDebts()};
 function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.find(x=>x.name===i.n);const u=p&&p.image_url;return u?`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="ith" src="${esc(u)}" alt="" loading="lazy"></a>`:'<span class="ith no">بدون صورة</span>'}
+const waLink=ph=>'https://wa.me/'+esc(String(ph||'').replace(/^0/,'964').replace(/\D/g,''));
+const manual=o=>String(o.no).startsWith('D');
+const owed=o=>Math.max(0,(o.total||0)-(o.paid||0));
+function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=[i.col&&'اللون: '+esc(i.col),i.num&&'رقم اللون: '+esc(i.num),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ');return `<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${t?`<br><small style="color:var(--plum);font-weight:700">${t}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`}).join('')}${manual(o)?'':`<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li>`}</ul>`}
+const stSel=o=>`<select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`;
+const pill=o=>`<span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>`;
+const when=o=>`<span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span>`;
+function delNote(o){if(o.status!=='تم التسليم'||!o.status_at)return'';const h=Math.ceil(24-(Date.now()-new Date(o.status_at))/36e5);return h>0?`<div class="mut">يُحذف نهائياً بعد ${h} ساعة تقريباً. إذا لم يدفع الزبون انقله إلى الديون.</div>`:''}
 function renderOrders(){
- const today=new Date().toDateString();
- const tday=orders.filter(o=>new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
- $('#stats').innerHTML=[[orders.filter(o=>o.status==='جديد').length,'طلبات جديدة'],[orders.filter(o=>o.status==='قيد التوصيل').length,'قيد التوصيل'],[tday.length,'طلبات اليوم'],[fmt(tday.reduce((s,o)=>s+(o.total||0),0)),'مبيعات اليوم']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ const today=new Date().toDateString(),N=orders.filter(o=>!o.is_debt);
+ const tday=orders.filter(o=>!manual(o)&&new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
+ $('#stats').innerHTML=[[N.filter(o=>o.status==='جديد').length,'طلبات جديدة'],[N.filter(o=>o.status==='قيد التوصيل').length,'قيد التوصيل'],[tday.length,'طلبات اليوم'],[fmt(tday.reduce((s,o)=>s+(o.total||0),0)),'مبيعات اليوم']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
  const q=$('#oq').value.trim(),f=$('#ofilter').value;
- const L=orders.filter(o=>(!f||o.status===f)&&(!q||[o.no,o.name,o.phone].join(' ').includes(q)));
- $('#olist').innerHTML=L.length?L.map(o=>{const wa=String(o.phone||'').replace(/^0/,'964').replace(/\D/g,'');return `<article class="card">
-  <div class="oh"><b>طلب ${esc(o.no)}</b><span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span><span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span><span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
-  <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span> · ${esc(o.gov)}، ${esc(o.addr)}</div>
+ const L=N.filter(o=>(!f||o.status===f)&&(!q||[o.no,o.name,o.phone].join(' ').includes(q)));
+ $('#olist').innerHTML=L.length?L.map(o=>`<article class="card">
+  <div class="oh"><b>${manual(o)?'دين مُسدَّد':'طلب '+esc(o.no)}</b>${pill(o)}${when(o)}<span style="margin-inline-start:auto;font-weight:700">${fmt(o.total)}</span></div>
+  <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span>${o.gov||o.addr?` · ${esc(o.gov)}، ${esc(o.addr)}`:''}</div>
   ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
-  <ul class="items">${(o.items||[]).map(i=>`<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${i.col||i.sh?`<br><small style="color:var(--berry,#6b1e2e);font-weight:700">${[i.col&&'اللون: '+esc(i.col),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ')}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`).join('')}<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li></ul>
-  <div class="acts"><select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-  <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`}).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
+  ${o.paid?`<div class="mut">دفع الزبون ${fmt(o.paid)}</div>`:''}
+  ${itemsHtml(o)}${delNote(o)}
+  <div class="acts">${stSel(o)}<button class="btn line" data-debt="${o.id}">نقل إلى الديون</button>
+  <a href="${waLink(o.phone)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
+
+// ===== الديون =====
+function renderDebts(){
+ const D=orders.filter(o=>o.is_debt),q=$('#dq').value.trim(),G=new Map();
+ const key=o=>String(o.phone||'').replace(/\D/g,'').replace(/^964/,'0')||o.name;
+ for(const o of D){const k=key(o);G.has(k)?G.get(k).push(o):G.set(k,[o])}
+ $('#dstats').innerHTML=[[fmt(D.reduce((s,o)=>s+owed(o),0)),'مجموع الديون'],[G.size,'زبائن عليهم ديون']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ const L=[...G.values()].filter(g=>!q||g.some(o=>[o.no,o.name,o.phone].join(' ').includes(q)));
+ $('#dlist').innerHTML=L.length?L.map(g=>{const c=g[0];return `<article class="card debt">
+  <div class="oh"><b>${esc(c.name)}</b><span class="mut" dir="ltr">${esc(c.phone)}</span><span class="owe">باقي ${fmt(g.reduce((s,o)=>s+owed(o),0))}</span></div>
+  <div class="acts"><a href="${waLink(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(c.phone)}">اتصال</a></div>
+  ${g.map(o=>`<div class="sub"><div class="oh"><span style="font-weight:700">${manual(o)?'دين مُضاف يدوياً':'طلب '+esc(o.no)}</span>${manual(o)?'':pill(o)}${when(o)}</div>
+   ${itemsHtml(o)}
+   <div>المبلغ ${fmt(o.total)}${o.paid?` · دفع ${fmt(o.paid)}`:''} · <b>باقي ${fmt(owed(o))}</b></div>
+   <div class="acts"><input class="pay" type="number" min="1" inputmode="numeric" placeholder="مبلغ الدفعة" aria-label="مبلغ الدفعة"><button class="btn line" data-pay="${o.id}">تسجيل دفعة</button><button class="btn" data-settle="${o.id}">سدّد الدين كاملاً</button></div>
+   ${manual(o)?'':`<div class="acts">${stSel(o)}<button class="btn line" data-undebt="${o.id}">إرجاع إلى الطلبات</button></div>`}</div>`).join('')}</article>`}).join(''):`<p class="empty">${D.length?'لا توجد ديون بهذا البحث.':'لا توجد ديون حالياً.'}</p>`}
+async function saveOrder(id,row,msg){
+ const {data,error}=await SB.from('orders').update(row).eq('id',id).select().maybeSingle();
+ if(error||!data){toast('لم يتم الحفظ');return}
+ const i=orders.findIndex(x=>x.id==id);if(i>=0)orders[i]=data;renderAll();toast(msg)}
+$('#dq').oninput=renderDebts;
 $('#oq').oninput=renderOrders;$('#ofilter').onchange=renderOrders;$('#oreload').onclick=loadOrders;
-$('#olist').addEventListener('change',async e=>{const id=e.target.dataset.st;if(!id)return;
- const {error}=await SB.from('orders').update({status:e.target.value}).eq('id',id);
- if(error){toast('لم يتم الحفظ');return}const o=orders.find(x=>x.id==id);o.status=e.target.value;renderOrders();toast('تم تحديث الحالة')});
+['#olist','#dlist'].forEach(l=>{
+ $(l).addEventListener('change',e=>{const id=e.target.dataset.st;if(id)saveOrder(id,{status:e.target.value},'تم تحديث الحالة')});
+ $(l).addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,o=orders.find(x=>x.id==(d.debt||d.undebt||d.pay||d.settle));if(!o)return;
+  const settle={is_debt:false,paid:o.total||0};let job;
+  if(d.debt)job=[{is_debt:true,paid:owed(o)?o.paid||0:0},'نُقل الطلب إلى الديون'];
+  else if(d.undebt)job=[{is_debt:false},'رجع الطلب إلى الطلبات'];
+  else if(d.pay){const v=Math.round(+b.parentElement.querySelector('.pay').value);
+   if(!(v>0)){toast('اكتب مبلغ الدفعة أولاً');return}
+   if(v>owed(o)){toast('المبلغ أكبر من الباقي');return}
+   job=v===owed(o)?[settle,'تم تسديد الدين كاملاً']:[{paid:(o.paid||0)+v},'سُجّلت الدفعة']}
+  else{if(d.sure!=='1'){d.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{d.sure='';b.textContent='سدّد الدين كاملاً'},3000);return}job=[settle,'تم تسديد الدين كاملاً']}
+  b.disabled=true;await saveOrder(o.id,...job);b.disabled=false})});
+$('#dadd').onclick=()=>{$('#dform').reset();$('#derr').textContent='';$('#ddlg').showModal()};
+$('#dform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
+ const name=$('#d-name').value.trim(),phone=$('#d-phone').value.replace(/\s/g,''),amt=Math.round(+$('#d-amt').value);
+ if(!name||!phone||!(amt>0)){$('#derr').textContent='اكتب الاسم والهاتف والمبلغ.';return}
+ const btn=$('#dsave');btn.disabled=true;
+ const {data,error}=await SB.from('orders').insert({no:'D'+Date.now(),name,phone,items:[{n:$('#d-note').value.trim()||'دين',p:amt,q:1}],sub:amt,fee:0,total:amt,status:'تم التسليم',is_debt:true}).select().single();
+ btn.disabled=false;if(error){$('#derr').textContent='لم يتم الحفظ، حاول مرة ثانية.';return}
+ if(!orders.some(x=>x.id===data.id))orders.unshift(data);$('#ddlg').close();renderAll();toast('أُضيف الدين')});
 
 // ===== المنتجات =====
 async function loadProducts(){
  const {data,error}=await SB.from('products').select('*').order('created_at',{ascending:false});
  if(error){$('#plist').innerHTML='<p class="empty">تعذّر تحميل المنتجات.</p>';return}
- products=data;renderProducts();if(orders.length)renderOrders();$('#brands').innerHTML=[...new Set(products.map(p=>p.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}
+ products=data;renderProducts();if(orders.length)renderAll();$('#brands').innerHTML=[...new Set(products.map(p=>p.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}
 function renderProducts(){
  const q=$('#pq').value.trim(),c=$('#pcat').value;
  const L=products.filter(p=>(!c||p.category===c)&&(!q||(p.name+' '+p.brand).includes(q)));
@@ -227,13 +309,17 @@ $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(b.dataset.toggle){const p=products.find(x=>x.id==b.dataset.toggle);const {error}=await SB.from('products').update({active:!p.active}).eq('id',p.id);if(!error){p.active=!p.active;renderProducts()}}
  else if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='حذف'},3000);return}
   const {error}=await SB.from('products').delete().eq('id',b.dataset.del);if(error)toast('لم يتم الحذف');else{products=products.filter(p=>p.id!=b.dataset.del);renderProducts();toast('تم الحذف')}}});
+// قوائم المنتج: [رمز الحقل, عمود التفعيل, عمود الخيارات]
+const LISTS=[['c','ask_color','color_opts'],['n','ask_number','number_opts'],['s','ask_shade','shade_opts']];
+const parseList=t=>[...new Set(t.split(/[\n,،]/).map(x=>x.trim()).filter(Boolean))];
+LISTS.forEach(([k])=>$('#f-ask'+k).onchange=e=>{$('#f-l'+k).hidden=!e.target.checked;if(e.target.checked)$('#f-l'+k).focus()});
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
- $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;$('#f-askc').checked=!!p?.ask_color;$('#f-asks').checked=!!p?.ask_shade;$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
+ $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;LISTS.forEach(([k,ask,opts])=>{$('#f-ask'+k).checked=!!p?.[ask];$('#f-l'+k).value=(p?.[opts]||[]).join('\n');$('#f-l'+k).hidden=!p?.[ask]});$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();
- const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,ask_color:$('#f-askc').checked,ask_shade:$('#f-asks').checked,sold_out:$('#f-sold').checked};
+ const btn=$('#psave');const row={name:$('#f-name').value.trim(),brand:$('#f-brand').value.trim(),category:$('#f-cat').value,price:+$('#f-price').value||0,old_price:+$('#f-old').value||0,description:$('#f-desc').value.trim(),active:$('#f-active').checked,...Object.fromEntries(LISTS.flatMap(([k,ask,opts])=>[[ask,$('#f-ask'+k).checked],[opts,parseList($('#f-l'+k).value)]])),sold_out:$('#f-sold').checked};
  if(!row.name||!row.price){$('#perr').textContent='اكتب اسم المنتج وسعره.';return}
  if(row.old_price&&row.old_price<=row.price){$('#perr').textContent='السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.';return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';

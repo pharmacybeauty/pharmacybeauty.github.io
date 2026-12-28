@@ -107,7 +107,7 @@ form.co textarea{height:80px;padding:10px 12px}
 .pd .big{aspect-ratio:1;border-radius:18px;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.pd .big svg{width:70%;height:70%}
 .pd h3{font:800 21px/1.35 Almarai,sans-serif;margin:4px 0 8px}.pd .price{margin:0 0 14px}.pd .price b{font-size:20px}
 .pd .desc{white-space:pre-line;font-size:16px;line-height:1.8;border-top:1px solid var(--line);padding-top:12px}.pd .desc h4{margin:0 0 6px;font:700 16px Almarai,sans-serif;color:var(--berry)}
-.pd .opts{display:grid;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft)}.pd .opts label{display:grid;gap:4px;font-size:15px;font-weight:700}.pd .opts input{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.pd .opts{display:grid;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft)}.pd .opts label{display:grid;gap:4px;font-size:15px;font-weight:700}.pd .opts input,.pd .opts select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .pd .cat{display:inline-block;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 10px;margin-inline-start:6px}
 .p .art,.pd .big{position:relative}.so{position:absolute;inset-inline:0;bottom:0;background:#a3202f;color:#fff;font:700 15px/1.3 Tajawal,sans-serif;text-align:center;padding:8px 6px}.pd .so{font-size:18px;padding:12px}.sold .art img,.sold .art svg,.pd .big.sold img,.pd .big.sold svg{opacity:.55}.add:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}.ghost:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero .shelf{max-height:200px}.search{order:3;flex-basis:100%;max-width:none}.hd{flex-wrap:wrap;height:auto;padding-block:10px}}
@@ -206,7 +206,7 @@ let P=[
  [17,'مرطب شفاه بالفراولة','روزا','العيون والشفاه',4000,0,'lip','#ff6f7d'],
  [18,'واقي شمس SPF50','نوفا','عناية بالوجه',23000,0,'tube','#ffe08a']
 ].map(a=>({id:a[0],n:a[1],b:a[2],c:a[3],p:a[4],o:a[5],s:a[6],col:a[7],ord:a[0]}));
-const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',d:r.description||'',ac:!!r.ask_color,as:!!r.ask_shade,so:!!r.sold_out,ord:r.id});
+const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',d:r.description||'',ac:!!r.ask_color,as:!!r.ask_shade,an:!!r.ask_number,cl:r.color_opts||[],nl:r.number_opts||[],sl:r.shade_opts||[],so:!!r.sold_out,ord:r.id});
 
 const $=s=>document.querySelector(s);
 const fmt=n=>n.toLocaleString('en-US')+' د.ع';
@@ -251,10 +251,13 @@ const sub=()=>Object.entries(cart).reduce((s,[id,q])=>s+(P.find(x=>x.id==pid(id)
 const nItems=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 function badges(){const n=nItems();$('#cartN').hidden=!n;$('#cartN').textContent=n;$('#favN').hidden=!favs.length;$('#favN').textContent=favs.length}
 const pid=k=>+String(k).split('~')[0];
-const kopt=k=>{const a=String(k).split('~');return{col:a[1]||'',sh:a[2]||''}};
+const kopt=k=>{const a=String(k).split('~');return{col:a[1]||'',sh:a[2]||'',num:a[3]||''}};
 const cnt=id=>Object.entries(cart).reduce((s,[k,q])=>s+(pid(k)==id?q:0),0);
-const needs=x=>x.ac||x.as;
-const optTxt=o=>[o.col&&'اللون: '+o.col,o.sh&&'درجة اللون: '+o.sh].filter(Boolean).join('، ');
+const needs=x=>x.ac||x.an||x.as;
+// قوائم الاختيار: [مفعّلة, الحقل, العنوان, الخيارات]. إذا كانت القائمة فارغة يكتب الزبون بنفسه
+const OPT=x=>[[x.ac,'ocol','اللون',x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]);
+const optField=([,id,t,L])=>`<label>${t}${L&&L.length?`<select id="${id}"><option value="">اختر ${t}</option>${L.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`:`<input id="${id}" placeholder="اكتب ${t}">`}</label>`;
+const optTxt=o=>[o.col&&'اللون: '+o.col,o.num&&'رقم اللون: '+o.num,o.sh&&'درجة اللون: '+o.sh].filter(Boolean).join('، ');
 function persist(){save('ak_cart',cart);save('ak_favs',favs);save('ak_orders',orders);badges()}
 
 function open(v){view=v;$('#drawer').classList.add('on');$('#scrim').classList.add('on');draw();$('#close').focus()}
@@ -275,7 +278,7 @@ function draw(){
  }else if(view==='item'){const x=P.find(p=>p.id==cur);if(!x){closeD();return}$('#dt').textContent='تفاصيل المنتج';
   db.innerHTML=`<div class="pd"><div class="big${x.so?' sold':''}">${art(x)}${soTag(x)}</div><span class="brand">${esc(x.b)}</span>${x.c?`<span class="cat">${esc(x.c)}</span>`:''}<h3>${esc(x.n)}</h3>
    <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s> <span class="st">خصم ${off(x)}%</span>`:''}</div>
-   ${needs(x)&&!x.so?`<div class="opts">${x.ac?`<label>اللون<input id="ocol" placeholder="اكتب اللون المطلوب"></label>`:''}${x.as?`<label>درجة اللون<input id="osh" placeholder="رقم اللون أو تدرّج اللون"></label>`:''}<p class="err" id="oerr" style="margin:0"></p></div>`:''}
+   ${needs(x)&&!x.so?`<div class="opts">${OPT(x).map(optField).join('')}<p class="err" id="oerr" style="margin:0"></p></div>`:''}
    <div class="desc"><h4>عن المنتج</h4>${x.d?esc(x.d):'<span style="color:var(--mut)">تفاصيل هذا المنتج تُضاف قريباً. للاستفسار راسلنا على واتساب.</span>'}</div></div>`;
   df.innerHTML=`<button class="cta" ${x.so?'disabled':`data-add="${x.id}"`}>${x.so?SO:cnt(x.id)?'في السلة ('+cnt(x.id)+')، أضف واحد ثاني':'أضف للسلة'}</button><button class="ghost" id="fav1" data-fav="${x.id}" aria-pressed="${favs.includes(x.id)}">${favs.includes(x.id)?'♥ بالمفضلة':'♡ أضف للمفضلة'}</button>`;
  }else if(view==='checkout'){$('#dt').textContent='إتمام الطلب';
@@ -297,7 +300,7 @@ function draw(){
   db.innerHTML=orders.length?orders.map(o=>`<div class="row"><div class="t"><b>طلب رقم ${esc(o.no)}</b> <span class="st">${esc(o.status)}</span><br>${esc(o.date)} · ${o.items.length} منتج · ${fmt(o.total)}</div></div>`).join(''):'<p class="empty">ما عندك طلبات سابقة على هذا الجهاز.</p>';
  }
 }
-function orderText(o){return `طلب جديد من ${CFG.name}\nرقم الطلب: ${o.no}\nالاسم: ${o.name}\nالهاتف: ${o.phone}\nالعنوان: ${o.gov} - ${o.addr}\n\n${o.items.map(i=>`• ${i.n}${i.col||i.sh?` (${optTxt(i)})`:''} × ${i.q} = ${fmt(i.p*i.q)}`).join('\n')}\n\nالمنتجات: ${fmt(o.sub)}\nالتوصيل: ${o.fee?fmt(o.fee):'مجاني'}\nالإجمالي: ${fmt(o.total)}\nالدفع: عند الاستلام${o.note?`\nملاحظات: ${o.note}`:''}`}
+function orderText(o){return `طلب جديد من ${CFG.name}\nرقم الطلب: ${o.no}\nالاسم: ${o.name}\nالهاتف: ${o.phone}\nالعنوان: ${o.gov} - ${o.addr}\n\n${o.items.map(i=>`• ${i.n}${i.col||i.num||i.sh?` (${optTxt(i)})`:''} × ${i.q} = ${fmt(i.p*i.q)}`).join('\n')}\n\nالمنتجات: ${fmt(o.sub)}\nالتوصيل: ${o.fee?fmt(o.fee):'مجاني'}\nالإجمالي: ${fmt(o.total)}\nالدفع: عند الاستلام${o.note?`\nملاحظات: ${o.note}`:''}`}
 
 async function place(){
  const n=$('#fn').value.trim(),p=$('#fp').value.replace(/\s/g,''),g=$('#fg').value,a=$('#fa').value.trim();
@@ -305,7 +308,7 @@ async function place(){
  if(!/^(07\d{9}|\+?9647\d{9})$/.test(p)){$('#err').textContent='رقم الهاتف غير صحيح، اكتبه مثل 07XXXXXXXXX.';return}
  save('ak_addr',{n,p,g,a});
  const s=sub(),f=fee(g,s),now=new Date();
- const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==pid(id)),op=kopt(id);return{id:x.id,n:x.n,p:x.p,q,...(op.col&&{col:op.col}),...(op.sh&&{sh:op.sh})}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
+ const o={no:String(now.getTime()).slice(-7),name:n,phone:p,gov:g,addr:a,note:$('#fnote').value.trim(),items:Object.entries(cart).map(([id,q])=>{const x=P.find(y=>y.id==pid(id)),op=kopt(id);return{id:x.id,n:x.n,p:x.p,q,...(op.col&&{col:op.col}),...(op.num&&{num:op.num}),...(op.sh&&{sh:op.sh})}}),sub:s,fee:f,total:s+f,status:'بانتظار التأكيد',date:now.toLocaleDateString('ar-IQ')};
  const btn=$('#place');
  if(SB){btn.disabled=true;btn.textContent='جاري الإرسال...';
   const {error}=await SB.from('orders').insert({no:o.no,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,note:o.note,items:o.items,sub:o.sub,fee:o.fee,total:o.total});
@@ -318,8 +321,10 @@ let refreshing=false;
 async function refreshStatus(){
  if(!SB||refreshing)return;refreshing=true;let ch=false;
  for(const o of orders.filter(o=>o.saved).slice(0,10)){
-  const {data}=await SB.rpc('track_order',{p_no:o.no,p_phone:o.phone});
-  if(data&&data!==o.status){o.status=data;ch=true}}
+  const {data,error}=await SB.rpc('track_order',{p_no:o.no,p_phone:o.phone});
+  if(error)continue;
+  if(!data){orders=orders.filter(y=>y!==o);ch=true} // حُذف من المتجر بعد التسليم
+  else if(data!==o.status){o.status=data;ch=true}}
  refreshing=false;if(ch){persist();if(view==='orders')draw()}}
 async function loadRemote(){
  if(!SB)return;
@@ -344,9 +349,10 @@ document.addEventListener('click',e=>{
  else if(t.dataset.cat){cat=t.dataset.cat;renderCats();renderGrid()}
  else if(t.dataset.fav){const id=+t.dataset.fav;favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];persist();renderGrid();if(view==='item')draw()}
  else if(t.dataset.add){let id=t.dataset.add;const x=P.find(p=>p.id==id);
-  if(x&&needs(x)){const v=s=>($(s)?.value||'').trim().replace(/~/g,'-'),c=v('#ocol'),h=v('#osh');if(view!=='item'){cur=x.id;open('item');return}
-   if((x.ac&&!c)||(x.as&&!h)){$('#oerr').textContent=x.ac&&!c?'اكتب اللون المطلوب أولاً.':'اكتب درجة اللون أولاً.';($(x.ac&&!c?'#ocol':'#osh')).focus();return}
-   id=`${x.id}~${c}~${h}`}
+  if(x&&needs(x)){if(view!=='item'){cur=x.id;open('item');return}
+   const v=k=>($('#'+k)?.value||'').trim().replace(/~/g,'-'),miss=OPT(x).find(o=>!v(o[1]));
+   if(miss){$('#oerr').textContent=`${miss[3]&&miss[3].length?'اختر':'اكتب'} ${miss[2]} أولاً.`;$('#'+miss[1]).focus();return}
+   id=[x.id,v('ocol'),v('osh'),v('onum')].join('~')}
   cart[id]=(cart[id]||0)+1;persist();renderGrid();if(view)draw()}
  else if(t.dataset.inc){cart[t.dataset.inc]++;persist();draw();renderGrid()}
  else if(t.dataset.dec){const id=t.dataset.dec;if(--cart[id]<=0)delete cart[id];persist();draw();renderGrid()}
