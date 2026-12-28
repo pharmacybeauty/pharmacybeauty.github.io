@@ -1,0 +1,31 @@
+name: Sync product images
+on:
+  schedule:
+    - cron: '17 1 * * *' # 4:17 فجراً بتوقيت بغداد
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/sync_images.py, .github/workflows/sync-images.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: sync-images
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sync_images.py
+      - name: Commit new images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add images
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync product images from Supabase"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

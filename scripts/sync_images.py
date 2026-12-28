@@ -1,0 +1,48 @@
+"""ينسخ صور المنتجات من Supabase إلى images/products. لا يحذف شيئاً ولا يعدّل القاعدة."""
+import json, pathlib, re, sys, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+cfg = (ROOT / 'config.js').read_text(encoding='utf-8')
+URL = re.search(r"url:\s*'([^']+)'", cfg)[1].rstrip('/')
+KEY = re.search(r"key:\s*'([^']+)'", cfg)[1]
+BASE = URL + '/storage/v1/object/public/products/'
+SAFE = re.compile(r'[A-Za-z0-9_-]+\.(webp|jpe?g|png)')
+LIMIT = 3_000_000
+
+
+def get(url, headers=None):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=30) as r:
+        return r.read(LIMIT + 1)
+
+
+def is_image(b):
+    return b[:3] == b'\xff\xd8\xff' or b[:8] == b'\x89PNG\r\n\x1a\n' or (b[:4] == b'RIFF' and b[8:12] == b'WEBP')
+
+
+def save(url, dest):
+    data = get(url)
+    if len(data) > LIMIT or not is_image(data):
+        raise ValueError('not an image, or too large')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+
+
+jobs = [(BASE + 'site/hero.jpg', ROOT / 'images/hero.jpg')]
+rows = json.loads(get(URL + '/rest/v1/products?select=image_url&active=eq.true', {'apikey': KEY, 'Authorization': 'Bearer ' + KEY}))
+for row in rows:
+    u = row['image_url'] or ''
+    name = u[len(BASE):] if u.startswith(BASE) else ''
+    if SAFE.fullmatch(name):
+        jobs.append((u, ROOT / 'images/products' / name))
+new = failed = 0
+for u, dest in jobs:
+    if dest.exists():
+        continue
+    try:
+        save(u, dest)
+        new += 1
+    except Exception as e:
+        failed += 1
+        print('failed:', dest.name, e)
+print(f'products={len(rows)} new={new} failed={failed}')
+sys.exit(1 if failed and not new else 0)
