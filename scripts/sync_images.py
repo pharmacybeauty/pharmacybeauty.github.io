@@ -29,8 +29,8 @@ def save(url, dest):
 
 
 jobs = [(BASE + 'site/hero.jpg', ROOT / 'images/hero.jpg')]
-rows = json.loads(get(URL + '/rest/v1/products?select=image_url,image2_url&active=eq.true', {'apikey': KEY, 'Authorization': 'Bearer ' + KEY}))
-for u in [row[k] or '' for row in rows for k in ('image_url', 'image2_url')]:
+rows = json.loads(get(URL + '/rest/v1/products?select=image_url,extra_images&active=eq.true', {'apikey': KEY, 'Authorization': 'Bearer ' + KEY}))
+for u in [u or '' for row in rows for u in [row['image_url'], *(row['extra_images'] or [])]]:
     name = u[len(BASE):] if u.startswith(BASE) else ''
     if SAFE.fullmatch(name):
         jobs.append((u, ROOT / 'images/products' / name))

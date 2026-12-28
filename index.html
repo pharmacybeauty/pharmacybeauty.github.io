@@ -105,7 +105,7 @@ form.co textarea{height:80px;padding:10px 12px}
 .st{display:inline-block;font-size:13px;border-radius:8px;padding:2px 8px;background:var(--soft);color:var(--berry)}
 .p .art{cursor:pointer;width:100%}.p h3 a{color:inherit;text-decoration:none}.p h3 a:hover{text-decoration:underline}
 .pd .big{aspect-ratio:1;border-radius:18px;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.pd .big svg{width:70%;height:70%}
-.pd .big.two{aspect-ratio:3/4;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-bottom:8px}.pd .big.two::-webkit-scrollbar{display:none}.pd .big.two img{flex:0 0 100%;min-width:0;scroll-snap-align:start;object-fit:contain!important}.pd .shots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}.pd .shots button{min-height:44px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Tajawal,sans-serif;cursor:pointer}.pd .shots button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}
+.pd .big.two{aspect-ratio:auto;min-height:min(80vw,340px);background:#fff;display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-bottom:8px}.pd .big.two::-webkit-scrollbar{display:none}.pd .big.two img{flex:0 0 100%;min-width:0;scroll-snap-align:start;height:auto!important}.pd .shots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}.pd .shots button{min-height:44px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Tajawal,sans-serif;cursor:pointer}.pd .shots button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}
 .pd h3{font:800 21px/1.35 Almarai,sans-serif;margin:4px 0 8px}.pd .price{margin:0 0 14px}.pd .price b{font-size:20px}
 .pd .desc{white-space:pre-line;font-size:16px;line-height:1.8;border-top:1px solid var(--line);padding-top:12px}.pd .desc h4{margin:0 0 6px;font:700 16px Almarai,sans-serif;color:var(--berry)}
 .pd .opts{display:grid;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--soft)}.pd .opts fieldset{border:0;margin:0;padding:0;min-width:0}.pd .opts legend{font-size:15px;font-weight:700;margin-bottom:8px;padding:0}.pd .ch{display:flex;flex-wrap:wrap;gap:8px}.pd .ch label{position:relative;cursor:pointer}.pd .ch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.pd .ch span{display:grid;place-items:center;min-width:48px;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}.pd .ch input:checked+span{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}.pd .ch input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
@@ -207,7 +207,7 @@ let P=[
  [17,'مرطب شفاه بالفراولة','روزا','العيون والشفاه',4000,0,'lip','#ff6f7d'],
  [18,'واقي شمس SPF50','نوفا','عناية بالوجه',23000,0,'tube','#ffe08a']
 ].map(a=>({id:a[0],n:a[1],b:a[2],c:a[3],p:a[4],o:a[5],s:a[6],col:a[7],ord:a[0]}));
-const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',img2:r.image2_url||'',d:r.description||'',ac:!!r.ask_color,as:!!r.ask_shade,an:!!r.ask_number,cl:r.color_opts||[],nl:r.number_opts||[],sl:r.shade_opts||[],so:!!r.sold_out,ord:r.id});
+const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',ex:(r.extra_images||[]).filter(Boolean),d:r.description||'',ac:!!r.ask_color,as:!!r.ask_shade,an:!!r.ask_number,cl:r.color_opts||[],nl:r.number_opts||[],sl:r.shade_opts||[],so:!!r.sold_out,ord:r.id});
 
 const $=s=>document.querySelector(s);
 const fmt=n=>n.toLocaleString('en-US')+' د.ع';
@@ -233,8 +233,10 @@ function art(x){if(x.img)return `<img src="${esc(local(x.img))}" data-src="${esc
  perfume:`<ellipse cx="50" cy="90" rx="26" ry="5" fill="#000" opacity=".12"/><rect x="24" y="40" width="52" height="50" rx="14" fill="${c}"/><rect x="28" y="44" width="10" height="40" rx="5" fill="#fff" opacity=".35"/><rect x="42" y="28" width="16" height="14" fill="#d8a24a"/><rect x="38" y="12" width="24" height="18" rx="4" fill="#3d0b22"/>`};
  return `<svg viewBox="0 0 100 100" aria-hidden="true">${S[x.s]}</svg>`}
 
-// المنتج بصورتين: سحب يمين/يسار أو زر الصورة
-document.addEventListener('click',e=>{const b=e.target.closest('[data-shot]'),s=$('#shots');if(b&&s){const i=+b.dataset.shot;s.scrollTo({left:(getComputedStyle(s).direction==='rtl'?-1:1)*i*s.clientWidth,behavior:'smooth'})}});
+// المنتج بعدة صور: سحب يمين/يسار أو زر الصورة. إذا كان لكل خيار صورته (مع غلاف أو بدونه) فاختيار الخيار يعرض صورته
+const goShot=i=>{const s=$('#shots');if(s)s.scrollTo({left:(getComputedStyle(s).direction==='rtl'?-1:1)*i*s.clientWidth,behavior:'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shot]');if(b)goShot(+b.dataset.shot)});
+document.addEventListener('change',e=>{if(!e.target.closest?.('.pd .opts')||!$('#shots'))return;const R=[...document.querySelectorAll('.pd .opts input')],n=document.querySelectorAll('#shots img').length-R.length;if(R.length>1&&(n===0||n===1))goShot(R.indexOf(e.target)+n)});
 document.addEventListener('scroll',e=>{const s=e.target;if(s.id==='shots'){const i=Math.round(Math.abs(s.scrollLeft)/s.clientWidth);document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot==i))}},true);
 const SO='نفذ المنتج حالياً',soTag=x=>x.so?`<span class="so">${SO}</span>`:'';
 const off=x=>x.o?Math.round((1-x.p/x.o)*100):0;
@@ -264,7 +266,7 @@ const cnt=id=>Object.entries(cart).reduce((s,[k,q])=>s+(pid(k)==id?q:0),0);
 const needs=x=>OPT(x).length>0;
 // قوائم الاختيار: [مفعّلة, الحقل, العنوان, الخيارات]. القائمة الفارغة لا تظهر للزبون
 // المنتجات المعطرة تختلف بالرائحة لا باللون
-const kind=n=>/عطر|عطير/.test(n||'')?'الرائحة':'اللون';
+const kind=n=>/عطر|عطير|بخور/.test(n||'')?'الرائحة':'اللون';
 const OPT=x=>[[x.ac,'ocol',kind(x.n),x.cl],[x.an,'onum','رقم اللون',x.nl],[x.as,'osh','درجة اللون',x.sl]].filter(o=>o[0]&&o[3].length);
 const picked=id=>$(`input[name="${id}"]:checked`)?.value||'';
 const optField=([,id,t,L])=>`<fieldset><legend>اختر ${t}</legend><div class="ch">${L.map(v=>`<label><input type="radio" name="${id}" value="${esc(v)}"${picked(id)===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`;
@@ -287,7 +289,7 @@ function draw(){
   const L=P.filter(x=>favs.includes(x.id));
   db.innerHTML=L.length?L.map(x=>`<div class="row"><div class="mini">${art(x)}</div><div class="t">${esc(x.n)}<br><b>${fmt(x.p)}</b></div>${x.so?`<button class="ghost" disabled>${SO}</button>`:`<button class="ghost" ${needs(x)?'data-view':'data-add'}="${x.id}">${needs(x)?'اختر '+kind(x.n):'أضف للسلة'}</button>`}</div>`).join(''):'<p class="empty">ما عندك منتجات بالمفضلة بعد. اضغط القلب على أي منتج.</p>';
  }else if(view==='item'){const x=P.find(p=>p.id==cur);if(!x){closeD();return}$('#dt').textContent='تفاصيل المنتج';
-  db.innerHTML=`<div class="pd">${x.img&&x.img2?`${x.so?`<div class="so" style="position:static;border-radius:12px;margin-bottom:8px">${SO}</div>`:''}<div class="big two${x.so?' sold':''}" id="shots">${art(x)}${art({...x,img:x.img2})}</div><div class="shots"><button type="button" data-shot="0" aria-pressed="true">الصورة 1</button><button type="button" data-shot="1" aria-pressed="false">الصورة 2</button></div>`:`<div class="big${x.so?' sold':''}">${art(x)}${soTag(x)}</div>`}<span class="brand">${esc(x.b)}</span>${x.c?`<span class="cat">${esc(x.c)}</span>`:''}<h3>${esc(x.n)}</h3>
+  db.innerHTML=`<div class="pd">${x.img&&x.ex.length?`${x.so?`<div class="so" style="position:static;border-radius:12px;margin-bottom:8px">${SO}</div>`:''}<div class="big two${x.so?' sold':''}" id="shots">${[x.img,...x.ex].map(img=>art({...x,img})).join('')}</div><div class="shots">${[x.img,...x.ex].map((_,i)=>`<button type="button" data-shot="${i}" aria-label="الصورة ${i+1}" aria-pressed="${!i}">${x.ex.length>1?i+1:'الصورة '+(i+1)}</button>`).join('')}</div>`:`<div class="big${x.so?' sold':''}">${art(x)}${soTag(x)}</div>`}<span class="brand">${esc(x.b)}</span>${x.c?`<span class="cat">${esc(x.c)}</span>`:''}<h3>${esc(x.n)}</h3>
    <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s> <span class="st">خصم ${off(x)}%</span>`:''}</div>
    ${needs(x)&&!x.so?`<div class="opts">${OPT(x).map(optField).join('')}<p class="err" id="oerr" style="margin:0"></p></div>`:''}
    <div class="desc"><h4>عن المنتج</h4>${x.d?esc(x.d):'<span style="color:var(--mut)">تفاصيل هذا المنتج تُضاف قريباً. للاستفسار راسلنا على واتساب.</span>'}</div></div>`;

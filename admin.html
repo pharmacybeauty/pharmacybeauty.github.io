@@ -152,9 +152,8 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
-  <label>صورة ثانية (اختياري)<input id="f-img2" type="file" accept="image/*"></label>
-  <div id="f-prev2" class="mut"></div>
-  <label id="f-rm2w" style="display:flex;gap:8px;align-items:center"><input id="f-rm2" type="checkbox" style="width:22px;height:22px"> حذف الصورة الثانية</label>
+  <label>صور إضافية (اختياري، تكدر تختار أكثر من صورة)<input id="f-img2" type="file" accept="image/*" multiple></label>
+  <div id="f-prev2" style="display:flex;flex-wrap:wrap;gap:10px"></div>
   <div class="lists"><b>قوائم يختار منها الزبون</b><span class="mut">فعّل القائمة التي تحتاجها واكتب كل خيار بسطر. كل خيار يظهر للزبون كزر يضغط عليه.</span>
     <label class="ck"><input id="f-askc" type="checkbox"> قائمة <b>الألوان</b></label>
     <textarea id="f-lc" aria-label="خيارات الألوان" placeholder="أحمر
@@ -234,7 +233,7 @@ function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.f
 const waLink=ph=>'https://wa.me/'+esc(String(ph||'').replace(/^0/,'964').replace(/\D/g,''));
 const manual=o=>String(o.no).startsWith('D');
 const owed=o=>Math.max(0,(o.total||0)-(o.paid||0));
-function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=[i.col&&(/عطر|عطير/.test(i.n||'')?'الرائحة: ':'اللون: ')+esc(i.col),i.num&&'رقم اللون: '+esc(i.num),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ');return `<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${t?`<br><small style="color:var(--plum);font-weight:700">${t}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`}).join('')}${manual(o)?'':`<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li>`}</ul>`}
+function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=[i.col&&(/عطر|عطير|بخور/.test(i.n||'')?'الرائحة: ':'اللون: ')+esc(i.col),i.num&&'رقم اللون: '+esc(i.num),i.sh&&'درجة اللون: '+esc(i.sh)].filter(Boolean).join(' · ');return `<li class="it">${itemImg(i)}<span class="nm">${esc(i.n)} × ${esc(i.q)}${t?`<br><small style="color:var(--plum);font-weight:700">${t}</small>`:''}</span><span class="pr">${fmt(i.p*i.q)}</span></li>`}).join('')}${manual(o)?'':`<li><span>التوصيل</span><span>${o.fee?fmt(o.fee):'مجاني'}</span></li>`}</ul>`}
 const stSel=o=>`<select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`;
 const pill=o=>`<span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>`;
 const when=o=>`<span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span>`;
@@ -320,12 +319,14 @@ $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button'
 const LISTS=[['c','ask_color','color_opts'],['n','ask_number','number_opts'],['s','ask_shade','shade_opts']];
 const parseList=t=>[...new Set(t.split(/[\n,،]/).map(x=>x.trim()).filter(Boolean))];
 LISTS.forEach(([k])=>$('#f-ask'+k).onchange=e=>{$('#f-l'+k).hidden=!e.target.checked;if(e.target.checked)$('#f-l'+k).focus()});
+let extra=[];
+function drawExtra(){$('#f-prev2').innerHTML=extra.map((u,i)=>`<div style="display:grid;gap:4px;justify-items:center"><img src="${esc(local(u))}" data-src="${esc(u)}" alt="صورة إضافية ${i+1}" style="width:90px;height:90px;object-fit:cover;border-radius:12px"><button type="button" class="btn line" data-rmx="${i}">حذف</button></div>`).join('')}
+$('#f-prev2').onclick=e=>{const b=e.target.closest('[data-rmx]');if(b){extra.splice(+b.dataset.rmx,1);drawExtra()}};
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
  $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;LISTS.forEach(([k,ask,opts])=>{$('#f-ask'+k).checked=!!p?.[ask];$('#f-l'+k).value=(p?.[opts]||[]).join('\n');$('#f-l'+k).hidden=!p?.[ask]});$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(local(p.image_url))}" data-src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
- const u2=p?.image2_url;$('#f-img2').value='';$('#f-rm2').checked=false;$('#f-rm2w').style.display=u2?'flex':'none';
- $('#f-prev2').innerHTML=u2?`<img src="${esc(local(u2))}" data-src="${esc(u2)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
+ extra=[...(p?.extra_images||[])];$('#f-img2').value='';drawExtra();
  $('#pdlg').showModal()}
 // تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر فتح الصورة (مثل HEIC) لا تُرفع، لأنها لن تظهر للزبائن أيضاً.
 async function shrink(file){
@@ -350,9 +351,9 @@ $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')r
  try{const send=async pic=>{const file=await shrink(pic);const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file===pic?(pic.name.split('.').pop()||'jpg').toLowerCase():file.type==='image/webp'?'webp':'jpg');
    const up=await SB.storage.from('products').upload(path,file,{cacheControl:'31536000'});if(up.error)throw up.error;
    return SB.storage.from('products').getPublicUrl(path).data.publicUrl};
-  const pic=$('#f-img').files[0],pic2=$('#f-img2').files[0];
+  const pic=$('#f-img').files[0],more=[...$('#f-img2').files];
   if(pic)row.image_url=await send(pic);
-  if(pic2)row.image2_url=await send(pic2);else if($('#f-rm2').checked)row.image2_url=null;
+  const added=[];for(const f of more)added.push(await send(f));row.extra_images=[...extra,...added];
   const r=editing?await SB.from('products').update(row).eq('id',editing.id):await SB.from('products').insert(row);
   if(r.error)throw r.error;$('#pdlg').close();toast('تم حفظ المنتج');loadProducts()}
  catch(err){$('#perr').textContent=err.ar||'لم يتم الحفظ، حاول مرة ثانية.'}
