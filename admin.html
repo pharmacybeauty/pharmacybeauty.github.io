@@ -152,6 +152,9 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
   <label>وصف المنتج وطريقة الاستخدام (يظهر للزبون عند الضغط على المنتج)<textarea id="f-desc" style="height:130px" placeholder="مثال: كريم مرطب خفيف لكل أنواع البشرة. الحجم 50 مل. يوضع صباحاً ومساءً على بشرة نظيفة."></textarea></label>
   <label>صورة المنتج<input id="f-img" type="file" accept="image/*"></label>
   <div id="f-prev" class="mut"></div>
+  <label>صورة ثانية (اختياري)<input id="f-img2" type="file" accept="image/*"></label>
+  <div id="f-prev2" class="mut"></div>
+  <label id="f-rm2w" style="display:flex;gap:8px;align-items:center"><input id="f-rm2" type="checkbox" style="width:22px;height:22px"> حذف الصورة الثانية</label>
   <div class="lists"><b>قوائم يختار منها الزبون</b><span class="mut">فعّل القائمة التي تحتاجها واكتب كل خيار بسطر. كل خيار يظهر للزبون كزر يضغط عليه.</span>
     <label class="ck"><input id="f-askc" type="checkbox"> قائمة <b>الألوان</b></label>
     <textarea id="f-lc" aria-label="خيارات الألوان" placeholder="أحمر
@@ -321,6 +324,8 @@ function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'م
  $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;LISTS.forEach(([k,ask,opts])=>{$('#f-ask'+k).checked=!!p?.[ask];$('#f-l'+k).value=(p?.[opts]||[]).join('\n');$('#f-l'+k).hidden=!p?.[ask]});$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
  $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(local(p.image_url))}" data-src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
+ const u2=p?.image2_url;$('#f-img2').value='';$('#f-rm2').checked=false;$('#f-rm2w').style.display=u2?'flex':'none';
+ $('#f-prev2').innerHTML=u2?`<img src="${esc(local(u2))}" data-src="${esc(u2)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 // تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر فتح الصورة (مثل HEIC) لا تُرفع، لأنها لن تظهر للزبائن أيضاً.
 async function shrink(file){
@@ -342,10 +347,12 @@ $('#pform').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')r
  const bare=LISTS.find(([,ask,opts])=>row[ask]&&!row[opts].length);
  if(bare){$('#perr').textContent='اكتب خيارات القائمة المفعّلة، أو ألغِ تفعيلها.';$('#f-l'+bare[0]).focus();return}
  btn.disabled=true;btn.textContent='جاري الحفظ...';
- try{const pic=$('#f-img').files[0];
-  if(pic){const file=await shrink(pic);const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file===pic?(pic.name.split('.').pop()||'jpg').toLowerCase():file.type==='image/webp'?'webp':'jpg');
+ try{const send=async pic=>{const file=await shrink(pic);const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+(file===pic?(pic.name.split('.').pop()||'jpg').toLowerCase():file.type==='image/webp'?'webp':'jpg');
    const up=await SB.storage.from('products').upload(path,file,{cacheControl:'31536000'});if(up.error)throw up.error;
-   row.image_url=SB.storage.from('products').getPublicUrl(path).data.publicUrl}
+   return SB.storage.from('products').getPublicUrl(path).data.publicUrl};
+  const pic=$('#f-img').files[0],pic2=$('#f-img2').files[0];
+  if(pic)row.image_url=await send(pic);
+  if(pic2)row.image2_url=await send(pic2);else if($('#f-rm2').checked)row.image2_url=null;
   const r=editing?await SB.from('products').update(row).eq('id',editing.id):await SB.from('products').insert(row);
   if(r.error)throw r.error;$('#pdlg').close();toast('تم حفظ المنتج');loadProducts()}
  catch(err){$('#perr').textContent=err.ar||'لم يتم الحفظ، حاول مرة ثانية.'}
