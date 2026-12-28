@@ -102,7 +102,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
       <button class="btn line" id="oreload">تحديث</button>
     </div>
     <div id="olist"></div>
-    <p class="mut" style="text-align:center">طلبات «تم التسليم» تُحذف نهائياً بعد 24 ساعة من التسليم، و«الملغية» بعد 15 يوم. طلبات الديون لا تُحذف حتى تُسدَّد.</p>
+    <p class="mut" style="text-align:center">طلبات «تم التسليم» تُحذف نهائياً بعد 72 ساعة من التسليم، و«الملغية» بعد 15 يوم. طلبات الديون لا تُحذف حتى تُسدَّد.</p>
   </section>
   <section id="t-debts" hidden>
     <div class="stats" id="dstats"></div>
@@ -111,7 +111,7 @@ dialog::backdrop{background:rgba(30,5,15,.5)}
       <button class="btn gold" id="dadd">+ دين جديد</button>
     </div>
     <div id="dlist"></div>
-    <p class="mut" style="text-align:center">لنقل طلب إلى هنا اضغط «نقل إلى الديون» داخل الطلب. الدين يبقى محفوظاً حتى يُسدَّد كاملاً، ثم يُحذف بعد 24 ساعة إذا كان مُسلَّماً.</p>
+    <p class="mut" style="text-align:center">لنقل طلب إلى هنا اضغط «نقل إلى الديون» داخل الطلب. الدين يبقى محفوظاً حتى يُسدَّد كاملاً، ثم يُحذف بعد 72 ساعة إذا كان مُسلَّماً.</p>
   </section>
   <section id="t-products" hidden>
     <div class="bar">
@@ -235,7 +235,7 @@ function itemsHtml(o){return `<ul class="items">${(o.items||[]).map(i=>{const t=
 const stSel=o=>`<select data-st="${o.id}" aria-label="الحالة">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`;
 const pill=o=>`<span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>`;
 const when=o=>`<span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span>`;
-function delNote(o){if(o.status!=='تم التسليم'||!o.status_at)return'';const h=Math.ceil(24-(Date.now()-new Date(o.status_at))/36e5);return h>0?`<div class="mut">يُحذف نهائياً بعد ${h} ساعة تقريباً. إذا لم يدفع الزبون انقله إلى الديون.</div>`:''}
+function delNote(o){if(o.status!=='تم التسليم'||!o.status_at||new Date(o.status_at)<new Date('2026-12-28T08:04:16Z'))return'';const h=Math.ceil(72-(Date.now()-new Date(o.status_at))/36e5);return h>0?`<div class="mut">يُحذف نهائياً بعد ${h} ساعة تقريباً. إذا لم يدفع الزبون انقله إلى الديون.</div>`:''}
 function renderOrders(){
  const today=new Date().toDateString(),N=orders.filter(o=>!o.is_debt);
  const tday=orders.filter(o=>!manual(o)&&new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
