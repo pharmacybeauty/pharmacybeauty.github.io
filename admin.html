@@ -223,7 +223,11 @@ async function loadOrders(){
  if(a.error||b.error){$('#olist').innerHTML=$('#dlist').innerHTML='<p class="empty">تعذّر تحميل الطلبات.</p>';return}
  orders=[...a.data,...b.data];renderAll()}
 const renderAll=()=>{renderOrders();renderDebts()};
-function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.find(x=>x.name===i.n);const u=p&&p.image_url;return u?`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="ith" src="${esc(u)}" alt="" loading="lazy"></a>`:'<span class="ith no">بدون صورة</span>'}
+// الصور تُعرض من نسخة GitHub لتوفير حصة Supabase، وإذا لم تُنسخ بعد تُعرض من Supabase
+const STORE=(window.ZIBA?.url||'')+'/storage/v1/object/public/products/',missing=new Set();
+const local=u=>u&&u.startsWith(STORE)&&!missing.has(u)?'images/products/'+u.slice(STORE.length):u;
+document.addEventListener('error',e=>{const t=e.target,u=t.dataset?.src;if(u&&t.getAttribute('src')!==u){missing.add(u);t.src=u;const a=t.closest('a');if(a)a.href=u}},true);
+function itemImg(i){const p=products.find(x=>i.id!=null&&x.id==i.id)||products.find(x=>x.name===i.n);const u=p&&p.image_url;return u?`<a href="${esc(local(u))}" target="_blank" rel="noopener"><img class="ith" src="${esc(local(u))}" data-src="${esc(u)}" alt="" loading="lazy"></a>`:'<span class="ith no">بدون صورة</span>'}
 const waLink=ph=>'https://wa.me/'+esc(String(ph||'').replace(/^0/,'964').replace(/\D/g,''));
 const manual=o=>String(o.no).startsWith('D');
 const owed=o=>Math.max(0,(o.total||0)-(o.paid||0));
@@ -298,7 +302,7 @@ function renderProducts(){
  const q=$('#pq').value.trim(),c=$('#pcat').value;
  const L=products.filter(p=>(!c||p.category===c)&&(!q||(p.name+' '+p.brand).includes(q)));
  $('#plist').innerHTML=L.length?L.map(p=>`<article class="card prow ${p.active?'':'off'}">
-  ${p.image_url?`<img class="thumb" src="${esc(p.image_url)}" alt="">`:'<div class="thumb">بدون صورة</div>'}
+  ${p.image_url?`<img class="thumb" src="${esc(local(p.image_url))}" data-src="${esc(p.image_url)}" alt="" loading="lazy">`:'<div class="thumb">بدون صورة</div>'}
   <div><b>${esc(p.name)}</b><div class="mut">${esc(p.brand)} · ${esc(p.category)}${p.active?'':' · مخفي'}</div><div>${fmt(p.price)} ${p.old_price?`<s class="mut">${fmt(p.old_price)}</s>`:''} ${p.sold_out?'<span class="pill so">نفذ المنتج حالياً</span>':''}</div></div>
   <div class="acts"><button class="btn line" data-edit="${p.id}">تعديل</button><button class="btn line" data-sold="${p.id}">${p.sold_out?'إزالة ملاحظة النفاذ':'نفذ المنتج'}</button><button class="btn line" data-toggle="${p.id}">${p.active?'إخفاء':'إظهار'}</button><button class="btn red" data-del="${p.id}">حذف</button></div></article>`).join(''):'<p class="empty">لا توجد منتجات بعد. أضف أول منتج من زر «منتج جديد».</p>'}
 $('#pq').oninput=renderProducts;$('#pcat').onchange=renderProducts;
@@ -316,7 +320,7 @@ LISTS.forEach(([k])=>$('#f-ask'+k).onchange=e=>{$('#f-l'+k).hidden=!e.target.che
 function openP(p){editing=p;$('#ptitle').textContent=p?'تعديل منتج':'منتج جديد';$('#perr').textContent='';
  $('#f-name').value=p?.name||'';$('#f-brand').value=p?.brand||'';$('#f-price').value=p?.price??'';$('#f-old').value=p?.old_price||'';$('#f-desc').value=p?.description||'';$('#f-active').checked=p?p.active:true;LISTS.forEach(([k,ask,opts])=>{$('#f-ask'+k).checked=!!p?.[ask];$('#f-l'+k).value=(p?.[opts]||[]).join('\n');$('#f-l'+k).hidden=!p?.[ask]});$('#f-sold').checked=!!p?.sold_out;$('#f-img').value='';
  $('#f-cat').innerHTML=(settings.cats||[]).map(c=>`<option ${c===p?.category?'selected':''}>${esc(c)}</option>`).join('');
- $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
+ $('#f-prev').innerHTML=p?.image_url?`<img src="${esc(local(p.image_url))}" data-src="${esc(p.image_url)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:'';
  $('#pdlg').showModal()}
 // تصغير الصورة قبل رفعها: أكبر ضلع 1000 بكسل. إذا تعذّر فتح الصورة (مثل HEIC) لا تُرفع، لأنها لن تظهر للزبائن أيضاً.
 async function shrink(file){

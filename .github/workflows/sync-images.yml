@@ -9,12 +9,19 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 concurrency: sync-images
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # GitHub يوقف المهام المجدولة بعد 60 يوماً بلا نشاط؛ إعادة التفعيل تصفّر العداد
+      - name: Keep schedule enabled
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sync-images.yml/enable"
       - uses: actions/checkout@v4
       - run: python3 scripts/sync_images.py
       - name: Commit new images
