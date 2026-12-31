@@ -54,6 +54,7 @@ main{padding:20px 0 60px}
 .off{opacity:.5}.pill.so{background:var(--bad);color:#fff}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fees{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px;gap:8px;align-items:center}
+.mrg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fbf1dc;border:1px solid #e3c98a;border-radius:12px;padding:10px 12px;margin-top:10px}
 .fees .h{font-size:14px;color:var(--mut)}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(30,5,15,.5)}
@@ -238,6 +239,21 @@ const stSel=o=>`<select data-st="${o.id}" aria-label="الحالة">${STATUSES.m
 const pill=o=>`<span class="pill ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>`;
 const when=o=>`<span class="mut">${esc(new Date(o.created_at).toLocaleString('ar-IQ'))}</span>`;
 function delNote(o){if(o.status!=='تم التسليم'||!o.status_at||new Date(o.status_at)<new Date('2026-12-28T08:04:16Z'))return'';const h=Math.ceil(72-(Date.now()-new Date(o.status_at))/36e5);return h>0?`<div class="mut">يُحذف نهائياً بعد ${h} ساعة تقريباً. إذا لم يدفع الزبون انقله إلى الديون.</div>`:''}
+// ===== دمج طلبين لنفس الزبون (الاسم والهاتف والعنوان). التحقق النهائي داخل merge_orders بقاعدة البيانات
+const nPhone=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'').replace(/^9640?/,'0');
+const nAr=t=>String(t||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[،,.\-\s]+/g,' ').trim();
+const canMerge=o=>!o.is_debt&&!manual(o)&&['جديد','مؤكد'].includes(o.status)&&nPhone(o.phone);
+function mergeBox(o){if(!canMerge(o))return'';
+ const older=orders.filter(x=>x.id<o.id&&canMerge(x)&&nPhone(x.phone)===nPhone(o.phone)).sort((a,b)=>a.id-b.id);if(!older.length)return'';
+ const m=older.find(x=>['name','gov','addr'].every(k=>nAr(x[k])===nAr(o[k])));
+ return m?`<div class="mrg"><span>نفس الزبون عنده طلب ${esc(m.no)} بنفس الاسم والهاتف والعنوان.</span><button class="btn" data-merge="${o.id}" data-keep="${m.id}">دمج الطلبين</button></div>`
+  :`<div class="mrg"><span>نفس رقم الهاتف موجود بطلب ${esc(older[0].no)} (${esc(older[0].name)}، ${esc(older[0].addr)})، بس الاسم أو العنوان مختلف. تأكد من الزبون.</span></div>`}
+const mergedNote=o=>(o.merged||[]).length?`<div class="mut">مدموج معه: ${o.merged.map(x=>'طلب '+esc(x.no)).join('، ')}</div>`:'';
+$('#olist').addEventListener('click',async e=>{const b=e.target.closest('[data-merge]');if(!b)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{b.dataset.sure='';b.textContent='دمج الطلبين'},3000);return}
+ b.disabled=true;const {error}=await SB.rpc('merge_orders',{p_keep:+b.dataset.keep,p_drop:+b.dataset.merge});
+ if(error){b.disabled=false;toast('لم يتم الدمج، حدّث الطلبات وجرب مرة ثانية');return}
+ await loadOrders();toast('اندمج الطلبان بتوصيل واحد')});
 function renderOrders(){
  const today=new Date().toDateString(),N=orders.filter(o=>!o.is_debt);
  const tday=orders.filter(o=>!manual(o)&&new Date(o.created_at).toDateString()===today&&o.status!=='ملغي');
@@ -249,7 +265,7 @@ function renderOrders(){
   <div>${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span>${o.gov||o.addr?` · ${esc(o.gov)}، ${esc(o.addr)}`:''}</div>
   ${o.note?`<div class="mut">ملاحظة الزبون: ${esc(o.note)}</div>`:''}
   ${o.paid?`<div class="mut">دفع الزبون ${fmt(o.paid)}</div>`:''}
-  ${itemsHtml(o)}${delNote(o)}
+  ${mergedNote(o)}${itemsHtml(o)}${delNote(o)}${mergeBox(o)}
   <div class="acts">${stSel(o)}<button class="btn line" data-debt="${o.id}">نقل إلى الديون</button>
   <a href="${waLink(o.phone)}" target="_blank" rel="noopener">واتساب الزبون</a><a href="tel:${esc(o.phone)}">اتصال</a></div></article>`).join(''):'<p class="empty">لا توجد طلبات بهذا البحث.</p>'}
 
