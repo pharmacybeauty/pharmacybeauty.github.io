@@ -45,6 +45,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
 .perks li{background:rgba(255,255,255,.14);border-radius:20px;padding:6px 14px;font-size:14px}
 .shelf{width:100%;height:auto;display:block}
+.shelfh{grid-column:1/-1;font-size:20px;margin:18px 0 0;padding-bottom:8px;border-bottom:2px solid var(--coral);display:flex;align-items:baseline;gap:8px}.shelfh:first-child{margin-top:0}.shelfh small{font:14px Tajawal,sans-serif;color:var(--mut)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:none}
 .chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -153,7 +154,7 @@ form.co textarea{height:80px;padding:10px 12px}
   <nav class="chips" id="cats" aria-label="الأقسام"></nav>
   <div class="filters">
     <select id="brand" aria-label="الماركة"></select>
-    <select id="sort" aria-label="الترتيب"><option value="">الأحدث</option><option value="lo">السعر: من الأقل</option><option value="hi">السعر: من الأعلى</option><option value="off">أكبر خصم</option></select>
+    <select id="sort" aria-label="الترتيب"><option value="">حسب النوع</option><option value="new">الأحدث</option><option value="lo">السعر: من الأقل</option><option value="hi">السعر: من الأعلى</option><option value="off">أكبر خصم</option></select>
     <label><input type="checkbox" id="onlyOff"> عليها خصم فقط</label>
     <span class="count" id="count"></span>
   </div>
@@ -249,11 +250,25 @@ function card(x){return `<article class="p${x.so?' sold':''}">${x.o?`<span class
  <div class="price"><b>${fmt(x.p)}</b>${x.o?`<s>${fmt(x.o)}</s>`:''}</div>
  ${x.so?`<button class="add" disabled>غير متوفر</button>`:needs(x)?`<button class="add" data-view="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')، اختر '+(kind(x.n)==='اللون'?'لون ثاني':'رائحة ثانية'):`اختر ${kind(x.n)} وأضف للسلة`}</button>`:`<button class="add" data-add="${x.id}">${cnt(x.id)?'في السلة ('+cnt(x.id)+')':'أضف للسلة'}</button>`}</div></article>`}
 
+// رفوف الصفحة الرئيسية بالترتيب: [العنوان، القسم، كلمات من بداية اسم المنتج]. أول رف يطابق هو رف المنتج
+const SHELVES=[
+ ['غسول الوجه',/بشرة/,/غسول/],['ميسيلار ومزيل المكياج',/بشرة/,/ميسيلار|لإزالة المكياج/],['تونر',/بشرة/,/تونر/],
+ ['سيروم الوجه',/بشرة/,/سيروم/],['واقي الشمس',/بشرة/,/واقي/],['كريمات ومرطبات الوجه',/بشرة/,/كريم|فلويد|لوشن|بخاخ|مرطب/],['ماسكات وعناية ثانية بالبشرة',/بشرة/],
+ ['العناية بمحيط العين',/محيط العين/],
+ ['شامبو وبلسم',/شعر/,/شامبو|بلسم/],['سيروم وعناية الشعر',/شعر/],
+ ['العطور',/عطور/,/^(?!.*(سبلاش|مخمرية|بخور|معطرات))/],['سبلاش ومخمريات',/عطور/,/سبلاش|مخمرية/],['بخور ومعطرات الجو',/عطور/],
+ ['كريم أساس وكونسيلر وباودر',/مكياج/,/أساس|كونسيلر|باودر مضغوط|بودرة/],['بلاشر وكونتور',/مكياج/,/بلاشر|كونتور|هايلايتر/],
+ ['الشفاه',/مكياج|شفاه/,/شفاه|حمرة/],['ماسكارا وعيون',/مكياج/,/ماسكارا|كحل|آيلاينر|ايلاينر|ظلال/],['حواجب ورموش',/مكياج/,/حواجب|رموش/],['مثبت المكياج',/مكياج/,/تثبيت/],['مكياج',/مكياج|شفاه/],
+ ['مزيل ومضاد التعرق',/تعرق/],['العناية بالجسم',/الجسم/],['العناية باليد',/اليد/],['العناية بالقدم',/القدم/],['الأطفال',/أطفال/]];
+const shelf=x=>{const t=x.n.slice(0,45),i=SHELVES.findIndex(([,c,n])=>c.test(x.c)&&(!n||n.test(t)));return i<0?SHELVES.length:i};
+const shelfHtml=g=>{const i=shelf(g[0]);return `<h2 class="shelfh">${SHELVES[i]?SHELVES[i][0]:'منتجات أخرى'} <small>${g.length}</small></h2>${g.map(card).join('')}`};
+function shelves(L){const G=new Map();for(const x of L){const i=shelf(x);G.has(i)?G.get(i).push(x):G.set(i,[x])}
+ return [...G.keys()].sort((a,b)=>a-b).map(i=>shelfHtml(G.get(i).sort((a,b)=>a.p-b.p||a.n.localeCompare(b.n,'ar')))).join('')}
 function renderGrid(){
  const q=$('#q').value.trim(),br=$('#brand').value,so=$('#sort').value,oo=$('#onlyOff').checked;
  let L=P.filter(x=>(cat==='الكل'||x.c===cat)&&(!br||x.b===br)&&(!oo||x.o)&&(!q||(x.n+x.b+x.c).includes(q)));
  if(so==='lo')L.sort((a,b)=>a.p-b.p);else if(so==='hi')L.sort((a,b)=>b.p-a.p);else if(so==='off')L.sort((a,b)=>off(b)-off(a));
- $('#grid').innerHTML=L.length?L.map(card).join(''):'<p class="empty">ما لقينا منتجات بهذا البحث، جرّب كلمة ثانية أو قسم آخر.</p>';
+ $('#grid').innerHTML=L.length?(so?L.map(card).join(''):shelves(L)):'<p class="empty">ما لقينا منتجات بهذا البحث، جرّب كلمة ثانية أو قسم آخر.</p>';
  $('#count').textContent=L.length+' منتج';
 }
 function renderCats(){$('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}
