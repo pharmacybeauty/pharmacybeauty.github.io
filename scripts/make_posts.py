@@ -19,13 +19,27 @@ def cut(f,w):
 dot=lambda c:f'<u style="display:inline-block;width:44px;height:44px;border-radius:50%;background:{c};vertical-align:-8px;margin-left:12px"></u>'
 kits='<div style="height:690px;overflow:hidden"><img style="width:960px;margin-top:-118px" src="'+enc(Image.open(P+'brush-kits-offer.webp').convert('RGB'))+'"></div><div style="display:flex;direction:ltr;font-size:44px;font-weight:800;color:#2a1216;margin-top:24px"><span dir=rtl style="flex:1">10 قطع للسفر</span><span dir=rtl style="flex:1">4 فرش + إسفنجتين</span></div>'
 def half(l):return enc(Image.open(P+'brush-kits-offer.webp').convert('RGB').crop((30,170,480,832) if l==0 else (500,170,970,832)))
+def seg(f,mg=3):
+    i=trim(f);a=np.array(i).min(2)<225;c=a[:int(i.height*.97)].sum(0)>3;r=[];st=None
+    for x,v in enumerate(list(c)+[False]):
+        if v and st is None:st=x
+        if not v and st is not None:
+            if x-st>40:r.append((st,x))
+            st=None
+    print(f,i.size,r);e=[0]+[(r[k][1]+r[k+1][0])//2 for k in range(len(r)-1)]+[i.width]
+    return [i.crop((e[k],0,e[k+1],i.height)) for k in range(len(r))]
+def row(items,fac=None,W=900,HH=625):
+    fac=fac or [1]*len(items);w=[i.width*f for (i,_),f in zip(items,fac)];h=[i.height*f for (i,_),f in zip(items,fac)];gap=14;k=min((W-gap*(len(items)-1))/sum(w),HH/max(h))
+    return '<div style="display:flex;direction:ltr;justify-content:center;align-items:flex-end;gap:14px;height:800px;padding-bottom:'+f'{max(36,(800-max(h)*k-82)/2):.0f}'+'px">'+''.join(f'<div style="width:{a*k:.0f}px"><img style="width:100%;display:block" src="{enc(i)}"><div dir=rtl style="height:60px;margin:22px -40px 0;font-size:44px;font-weight:800;color:#2a1216">{n}</div></div>' for (i,n),a in zip(items,w))+'</div>'
+V=seg('vitaplex-vitamin-care-pack.webp');G=seg('genobiotic-spot-gen-cream.webp')
+EU=[trim(f'eudora-max-{x}-2.webp') for x in('age-perfect-foam','white-perfect-serum','white-perfect-cream')]
 POSTS=[
-('1-eudora-pack','باكيج يودورا ماكس','للتصبغات وتوحيد لون البشرة',one(T('eudora-max-pack-2.webp'),'غسول + سيروم + كريم'),'67,000','72,000'),
+('1-eudora-pack','بكج يودورا ماكس','للتصبغات وتوحيد لون البشرة',row(list(zip(EU,['غسول','سيروم','كريم'])),[1,1,.62]),'67,000','72,000'),
 ('2-brush-offer','عرض فرش المكياج','سيتين بسعر أقل',kits,'18,000','20,000'),
-('3-vitaplex-pack','باكيج فيتابلكس','للشعر الجاف والعادي',one(T('vitaplex-vitamin-care-pack.webp'),'شامبو + بلسم + بخاخ'),'22,000','26,000'),
+('3-vitaplex-pack','بكج فيتابلكس','للشعر الجاف والعادي',row(list(zip(V,['شامبو','بلسم','بخاخ']))),'22,000','26,000'),
 ('4-sunscreen-beige','واقي شمس فيتالاير','فيتامين C بلون، '+L%'SPF 50+',two([(cut('vitalayer-vitamin-c-light-beige-set.webp',.765),dot('#d6c6a6')+'بيج فاتح'),(cut('vitalayer-vitamin-c-natural-beige-set.webp',.75),dot('#d2b48c')+'بيج طبيعي')]),'10,000',''),
-('5-golden-maxi','عطر شعر جولدن ماكسي','بالكافيار والكولاجين، 200 مل',one(T('golden-maxi-caviar-hair-perfume.webp'),'يعطر الشعر ويحميه من الحرارة'),'10,000',''),
-('6-genobiotic','كريم جينوبايوتك','للتصبغات والبقع الداكنة',one(T('genobiotic-spot-gen-cream.webp'),'كريم نهاري + كريم ليلي'),'20,000','')]
+('5-golden-maxi','عطر شعر الكافيار',L%'Golden Maxi'+'، 200 مل',one(T('golden-maxi-caviar-hair-perfume.webp'),'يعطر الشعر ويحميه من الحرارة'),'10,000',''),
+('6-genobiotic','كريم جينوبايوتك','للتصبغات والبقع الداكنة',row(list(zip(G,['','ليلي','نهاري']))),'20,000','')]
 def page(x):
     n,h,s,body,pr,old=x
     return f'''<html dir=rtl><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1350px;background:#f8f1e7;font-family:Tajawal;color:#5a1626;text-align:center;position:relative}}
