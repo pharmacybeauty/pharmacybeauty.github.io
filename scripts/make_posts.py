@@ -21,6 +21,10 @@ dot=lambda c:f'<u style="display:inline-block;width:44px;height:44px;border-radi
 kits='<div style="height:690px;overflow:hidden"><img style="width:960px;margin-top:-118px" src="'+enc(Image.open(P+'brush-kits-offer.webp').convert('RGB'))+'"></div><div style="display:flex;direction:ltr;font-size:44px;font-weight:800;color:#2a1216;margin-top:24px"><span dir=rtl style="flex:1">10 قطع للسفر</span><span dir=rtl style="flex:1">4 فرش + إسفنجتين</span></div>'
 def lev(f,d):
     i=Image.open(P+f).convert('RGB');a=np.array(i).astype(np.float32)*255/d;return enc(trimi(Image.fromarray(np.clip(a,0,255).astype(np.uint8))))
+def scene(f,t=0,b=1):
+    # صورة بخلفيتها الأصلية داخل اللوحة البيضاء
+    i=Image.open(P+f).convert('RGB');return enc(i.crop((0,int(i.height*t),i.width,int(i.height*b))))
+full=lambda s:f'<div style="height:100%;padding:24px"><img style="height:100%;max-width:100%;border-radius:26px" src="{s}"></div>'
 def half(l):return enc(Image.open(P+'brush-kits-offer.webp').convert('RGB').crop((30,170,480,832) if l==0 else (500,170,970,832)))
 def seg(f,mg=3):
     i=trim(f);a=np.array(i).min(2)<225;c=a[:int(i.height*.97)].sum(0)>3;r=[];st=None
@@ -58,6 +62,9 @@ POSTS=[
 ('s15-bahja','عطر بهجة','للجنسين، 100 مل',one(T('c-1797245912744-vyjaxa.webp'),'ورد وعنبر وفانيليا'),'15,000',''),
 ('s16-brow','جل تثبيت الحواجب','ديفاكتو، شفاف',one(T('c-1797233767438-x3pg34.webp'),'بزيت الأفوكادو وجوز الهند'),'6,000',''),
 ('s17-black-oud','عطر بلاك عود','رمال الخليج، 100 مل',one(T('c-1797246517586-hoo7b5.webp'),'شرقي خشبي للشتا والمناسبات'),'22,000',''),
+('20-brow-tint','تاتو حواجب هانتين','5 درجات، مع فرشاة',full(scene('c-1797375447718-82nroq.webp')),'5,000',''),
+('21-lavoo-lips','حمرة لافوو السائلة','مطفية، 12 درجة',full(scene('c-1797265101015-ar2sbe.webp',.1,.95)),'5,000',''),
+('s18-callista','ماسكارا كاليستا','تكثيف وتطويل، 12 مل',one(T('callista-extend-volume-white.webp'),L%'Extend Volume 4×1'),'10,000',''),
 ('s1-foam-c','غسول فيتامين C','فيتالاير، بفرشاة سيليكون',one(T('c-1797201582767-p0ca6x.webp'),'لجميع أنواع البشرة'),'8,000',''),
 ('s2-silky-splash','سبلاش سيلكي تاتش','للجسم، 200 مل',one(T('c-1797231632170-7seco6.webp'),'زهور وفواكه وعنبر'),'7,000',''),
 ('s3-blusher-stick','بلاشر ستيك هانتين','4 درجات للخدود والشفاه',one(lev('c-1797268685888-lhlz1o.webp',236)).replace('class=o','class=o style="height:800px"'),'10,000',''),
