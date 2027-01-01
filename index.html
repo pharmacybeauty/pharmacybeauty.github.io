@@ -158,7 +158,6 @@ form.co textarea{height:80px;padding:10px 12px}
     <label><input type="checkbox" id="onlyOff"> عليها خصم فقط</label>
     <span class="count" id="count"></span>
   </div>
-  <p class="note">المنتجات والأسعار وأسماء الماركات المعروضة أمثلة للتجربة، تُستبدل بمنتجات المتجر الحقيقية.</p>
   <section class="grid" id="grid"></section>
 </main>
 
@@ -186,28 +185,9 @@ let CFG={
   fees:{'بغداد':3000,'البصرة':5000,'نينوى':5000,'أربيل':5000,'النجف':5000,'كربلاء':5000,'بابل':5000,'ذي قار':5000,'ميسان':5000,'واسط':5000,'الديوانية':5000,'المثنى':5000,'الأنبار':5000,'صلاح الدين':5000,'ديالى':5000,'كركوك':5000,'السليمانية':5000,'دهوك':5000},
   days:{'بغداد':'1-2 يوم'}, defDays:'2-4 أيام'
 };
-let CATS=['الكل','مكياج','عناية بالوجه','عناية بالجسم','الشعر','العطور','الأطفال','العيون والشفاه'];
-// [id, الاسم, الماركة, القسم, السعر, السعر قبل الخصم, الشكل, اللون]
-let P=[
- [1,'كريم مرطب للوجه بحمض الهيالورونيك','لومير','عناية بالوجه',18000,22000,'jar','#f6a99a'],
- [2,'غسول وجه لطيف للبشرة الحساسة','لومير','عناية بالوجه',12000,0,'tube','#9fd3c7'],
- [3,'سيروم فيتامين سي','نوفا','عناية بالوجه',25000,30000,'drop','#f3b54a'],
- [4,'أحمر شفاه مطفي','روزا','العيون والشفاه',9000,0,'lip','#c2185b'],
- [5,'ماسكارا تكثيف الرموش','روزا','العيون والشفاه',11000,14000,'mascara','#3d0b22'],
- [6,'كريم أساس خفيف','روزا','مكياج',21000,0,'bottle','#e8b796'],
- [7,'باليت ظلال عيون 12 لون','روزا','مكياج',27000,32000,'palette','#b5577a'],
- [8,'لوشن الجسم بزبدة الشيا','سافي','عناية بالجسم',14000,0,'pump','#f1dcc4'],
- [9,'مقشر الجسم بالسكر','سافي','عناية بالجسم',13000,16000,'jar','#e7a3b8'],
- [10,'كريم اليدين والقدمين','سافي','عناية بالجسم',7000,0,'tube','#d9c2f0'],
- [11,'شامبو للشعر الجاف','هيرا','الشعر',15000,0,'pump','#8fc1e3'],
- [12,'زيت الأرغان للشعر','هيرا','الشعر',19000,23000,'drop','#d9a441'],
- [13,'عطر نسائي زهري 100 مل','أورا','العطور',65000,75000,'perfume','#f4a7b9'],
- [14,'عطر رجالي خشبي 100 مل','أورا','العطور',70000,0,'perfume','#5b4a3a'],
- [15,'شامبو أطفال بدون دموع','ميني','الأطفال',8000,0,'pump','#ffd27a'],
- [16,'كريم الحفاض للأطفال','ميني','الأطفال',6000,7500,'tube','#a8dcf0'],
- [17,'مرطب شفاه بالفراولة','روزا','العيون والشفاه',4000,0,'lip','#ff6f7d'],
- [18,'واقي شمس SPF50','نوفا','عناية بالوجه',23000,0,'tube','#ffe08a']
-].map(a=>({id:a[0],n:a[1],b:a[2],c:a[3],p:a[4],o:a[5],s:a[6],col:a[7],ord:a[0]}));
+let CATS=['الكل'];
+// المنتجات تجي من قاعدة البيانات فقط. LD: load جاري التحميل، ok وصلت، err فشل التحميل
+let P=[],LD='load';
 const fromRow=r=>({id:r.id,n:r.name,b:r.brand||'',c:r.category||'',p:r.price|0,o:r.old_price|0,s:r.shape||'bottle',col:r.color||'#c98aa6',img:r.image_url||'',ex:(r.extra_images||[]).filter(Boolean),d:r.description||'',ac:!!r.ask_color,as:!!r.ask_shade,an:!!r.ask_number,cl:r.color_opts||[],nl:r.number_opts||[],sl:r.shade_opts||[],so:!!r.sold_out,ord:r.id});
 
 const $=s=>document.querySelector(s);
@@ -265,7 +245,9 @@ const shelf=x=>{const t=x.n.slice(0,45),i=SHELVES.findIndex(([,c,n])=>c.test(x.c
 const shelfHtml=g=>{const i=shelf(g[0]);return `<h2 class="shelfh">${SHELVES[i]?SHELVES[i][0]:'منتجات أخرى'} <small>${g.length}</small></h2>${g.map(card).join('')}`};
 function shelves(L){const G=new Map();for(const x of L){const i=shelf(x);G.has(i)?G.get(i).push(x):G.set(i,[x])}
  return [...G.keys()].sort((a,b)=>a-b).map(i=>shelfHtml(G.get(i).sort((a,b)=>a.p-b.p||a.n.localeCompare(b.n,'ar')))).join('')}
+const ldMsg=()=>LD==='load'?'<p class="empty">جاري تحميل المنتجات...</p>':'<div class="empty"><p>تعذر تحميل المنتجات. تأكد من الإنترنت وحاول مرة ثانية.</p><button class="add" id="retry" style="max-width:220px;margin:14px auto 0">حاول مرة ثانية</button></div>';
 function renderGrid(){
+ if(LD!=='ok'){$('#grid').innerHTML=ldMsg();$('#count').textContent='';return}
  const q=$('#q').value.trim(),br=$('#brand').value,so=$('#sort').value,oo=$('#onlyOff').checked;
  let L=P.filter(x=>(cat==='الكل'||x.c===cat)&&(!br||x.b===br)&&(!oo||x.o)&&(!q||(x.n+x.b+x.c).includes(q)));
  if(so==='lo')L.sort((a,b)=>a.p-b.p);else if(so==='hi')L.sort((a,b)=>b.p-a.p);else if(so==='off')L.sort((a,b)=>off(b)-off(a));
@@ -297,6 +279,7 @@ function fee(g,s){return CFG.freeOver&&s>=CFG.freeOver?0:(CFG.fees[g]??0)}
 
 function draw(){
  const db=$('#db'),df=$('#df');df.innerHTML='';
+ if(LD!=='ok'&&['cart','fav','checkout'].includes(view)){$('#dt').textContent=view==='fav'?'المفضلة':'السلة';db.innerHTML=ldMsg();return}
  if(view==='cart'){$('#dt').textContent='السلة';
   if(!nItems()){db.innerHTML='<p class="empty">سلتك فارغة. تصفّح المنتجات وأضف اللي يعجبك.</p>';return}
   const s=sub();db.innerHTML=freeBox(s)+lines();
@@ -356,15 +339,16 @@ async function refreshStatus(){
   else if(data!==o.status){o.status=data;ch=true}}
  refreshing=false;if(ch){persist();if(view==='orders')draw()}}
 async function loadRemote(){
- if(!SB)return;
+ if(!SB){LD='err';renderGrid();return}
+ const slow=setTimeout(()=>{if(LD==='load'){LD='err';renderGrid();if(view)draw()}},20000);
  try{
   const [st,pr]=await Promise.all([SB.from('settings').select('data').eq('id',1).maybeSingle(),SB.from('products').select('*').eq('active',true).order('created_at',{ascending:false})]);
   if(st.data&&st.data.data)CFG={...CFG,...st.data.data};
   if(Array.isArray(CFG.cats)&&CFG.cats.length)CATS=['الكل',...CFG.cats];
-  if(pr.data){P=pr.data.map(fromRow);const ids=new Set(P.map(x=>String(x.id))),av=new Set(P.filter(x=>!x.so).map(x=>x.id));for(const k in cart)if(!av.has(pid(k)))delete cart[k];favs=favs.filter(f=>ids.has(String(f)));persist()}
-  $('.note').hidden=true;
+  if(pr.data){LD='ok';P=pr.data.map(fromRow);const ids=new Set(P.map(x=>String(x.id))),av=new Set(P.filter(x=>!x.so).map(x=>x.id));for(const k in cart)if(!av.has(pid(k)))delete cart[k];favs=favs.filter(f=>ids.has(String(f)));persist()}
  }catch(e){}
- setup()}
+ clearTimeout(slow);if(LD!=='ok')LD='err';
+ setup();if(['cart','fav','checkout'].includes(view))draw()}
 function setup(){
  document.title=CFG.name;$('#logo').textContent=CFG.name;$('#fname').textContent=CFG.name;
  $('#fphone').textContent=CFG.whatsapp||'يُضاف قريباً';
@@ -386,6 +370,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.inc){cart[t.dataset.inc]++;persist();draw();renderGrid()}
  else if(t.dataset.dec){const id=t.dataset.dec;if(--cart[id]<=0)delete cart[id];persist();draw();renderGrid()}
  else if(t.dataset.go){view=t.dataset.go;draw()}
+ else if(t.id==='retry')location.reload();
  else if(t.id==='place')place();
  else if(t.id==='copy'){navigator.clipboard?.writeText(orderText(orders[0])).then(()=>t.textContent='تم النسخ',()=>t.textContent='انسخ النص يدوياً من الأعلى')}
 });
