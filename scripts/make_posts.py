@@ -40,7 +40,15 @@ def row(items,fac=None,W=900,HH=625):
     return '<div style="display:flex;direction:ltr;justify-content:center;align-items:flex-end;gap:14px;height:800px;padding-bottom:'+f'{max(36,(800-max(h)*k-82)/2):.0f}'+'px">'+''.join(f'<div style="width:{a*k:.0f}px"><img style="width:100%;display:block" src="{enc(i)}"><div dir=rtl style="height:60px;margin:22px -40px 0;font-size:44px;font-weight:800;color:#2a1216">{n}</div></div>' for (i,n),a in zip(items,w))+'</div>'
 V=seg('vitaplex-vitamin-care-pack.webp');G=seg('genobiotic-spot-gen-cream.webp');VC=seg('vitaplex-color-care-pack.webp');_d=trim('c-1797609977709-kz1et4.webp');DN=[_d.crop((_d.width*k//3,0,_d.width*(k+1)//3,_d.height)) for k in range(3)]
 EU=[trim(f'eudora-max-{x}-2.webp') for x in('age-perfect-foam','white-perfect-serum','white-perfect-cream')]
+def solo(f,x0=0,x1=1):
+    # قص مع تحويل الظل الخفيف بالأطراف للأبيض
+    i=Image.open(P+f).convert('RGB');i=i.crop((int(i.width*x0),0,int(i.width*x1),i.height));a=np.array(i).astype(np.float32);k=np.clip((a.min(2,keepdims=True)-222)/18,0,1)*(a.max(2,keepdims=True)-a.min(2,keepdims=True)<10);i=Image.fromarray((a*(1-k)+255*k).astype(np.uint8))
+    return trimi(i)
+BM=[solo('c-1797230039549-96zhvv.webp'),solo('c-1797229933406-9dask6.webp'),solo('c-1797229741433-nkntdo.webp',.357)]
+BM=[i.resize((round(i.width*700/i.height),700),3) for i in BM]
+_bp=lambda n,p:f'<div style="line-height:1.15">{n}<div style="font-size:40px;color:#8a5a1f">{p}</div></div>'
 POSTS=[
+('22-bms','عناية BMS للشتا','ترطيب ونعومة لليد والقدم والجسم',row(list(zip(BM,[_bp('لليد','7,000'),_bp('للقدم','7,000'),_bp('للجسم','8,000')])),HH=600).replace('padding-bottom:','padding-bottom:60px;--x:'),'من 7,000',''),
 ('1-eudora-pack','بكج يودورا ماكس','للتصبغات وتوحيد لون البشرة',row(list(zip(EU,['غسول','سيروم','كريم'])),[1,1,.62]),'67,000','72,000'),
 ('2-brush-offer','عرض فرش المكياج','سيتين بسعر أقل',kits,'18,000','20,000'),
 ('3-vitaplex-pack','بكج فيتابلكس','للشعر الجاف والعادي',row(list(zip(V,['شامبو','بلسم','بخاخ']))),'22,000','26,000'),
