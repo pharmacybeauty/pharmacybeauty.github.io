@@ -23,7 +23,7 @@ POSTS=[
 ('1-eudora-pack','باكيج يودورا ماكس','للتصبغات وتوحيد لون البشرة',one(T('eudora-max-pack-2.webp'),'غسول + سيروم + كريم'),'67,000','72,000'),
 ('2-brush-offer','عرض فرش المكياج','سيتين بسعر أقل',kits,'18,000','20,000'),
 ('3-vitaplex-pack','باكيج فيتابلكس','للشعر الجاف والعادي',one(T('vitaplex-vitamin-care-pack.webp'),'شامبو + بلسم + بخاخ'),'22,000','26,000'),
-('4-sunscreen-beige','واقي شمس فيتالاير','فيتامين C بلون، '+L%'SPF 50+',two([(cut('vitalayer-vitamin-c-light-beige-set.webp',.765),dot('#d6c6a6')+'بيج فاتح'),(cut('vitalayer-vitamin-c-natural-beige-set.webp',.75),dot('#d2b48c')+'بيج طبيعي')]),'10,000','12,000'),
+('4-sunscreen-beige','واقي شمس فيتالاير','فيتامين C بلون، '+L%'SPF 50+',two([(cut('vitalayer-vitamin-c-light-beige-set.webp',.765),dot('#d6c6a6')+'بيج فاتح'),(cut('vitalayer-vitamin-c-natural-beige-set.webp',.75),dot('#d2b48c')+'بيج طبيعي')]),'10,000',''),
 ('5-golden-maxi','عطر شعر جولدن ماكسي','بالكافيار والكولاجين، 200 مل',one(T('golden-maxi-caviar-hair-perfume.webp'),'يعطر الشعر ويحميه من الحرارة'),'10,000',''),
 ('6-genobiotic','كريم جينوبايوتك','للتصبغات والبقع الداكنة',one(T('genobiotic-spot-gen-cream.webp'),'كريم نهاري + كريم ليلي'),'20,000','')]
 def page(x):
