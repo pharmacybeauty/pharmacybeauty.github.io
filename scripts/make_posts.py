@@ -51,7 +51,7 @@ def _gr(L,H):
     return '<div style="display:flex;direction:ltr;justify-content:center;gap:20px;margin-bottom:10px">'+''.join(f'<div style="width:{w+40}px"><div style="height:{H}px;display:flex;align-items:flex-end;justify-content:center"><img style="max-width:100%;max-height:100%" src="{enc(i)}"></div><div dir=rtl style="font-size:34px;font-weight:800;color:#2a1216;margin-top:8px;white-space:nowrap">{n}</div><div style="font-size:34px;font-weight:800;color:#8a5a1f;line-height:1">{p}</div></div>' for i,n,p,w in L)+'</div>'
 _bp=lambda n,p:f'<div style="line-height:1.15">{n}<div style="font-size:40px;color:#8a5a1f">{p}</div></div>'
 POSTS=[
-('22-bms','عناية الإيد والقدم للشتا','كريمات BMS ويا كفوف وجواريب السيليكون','<div style="padding-top:22px">'+_gr([(BM[0],'كريم اليد','7,000',218),(BM[1],'كريم القدم','7,000',218),(BM[2],'لوشن الجسم','8,000',218)],365)+_gr([(GL,'كفوف السيليكون','3,000',300),(SK,'جواريب السيليكون','2,000',300)],215)+'</div>','من 2,000',''),
+('22-bms','بكج عناية الشتا','5 قطع سوا، لليد والقدم والجسم','<div style="padding-top:22px">'+_gr([(BM[0],'كريم اليد','7,000',218),(BM[1],'كريم القدم','7,000',218),(BM[2],'لوشن الجسم','8,000',218)],365)+_gr([(GL,'كفوف السيليكون','3,000',300),(SK,'جواريب السيليكون','2,000',300)],215)+'</div>','25,000','27,000'),
 ('1-eudora-pack','بكج يودورا ماكس','للتصبغات وتوحيد لون البشرة',row(list(zip(EU,['غسول','سيروم','كريم'])),[1,1,.62]),'67,000','72,000'),
 ('2-brush-offer','عرض فرش المكياج','سيتين بسعر أقل',kits,'18,000','20,000'),
 ('3-vitaplex-pack','بكج فيتابلكس','للشعر الجاف والعادي',row(list(zip(V,['شامبو','بلسم','بخاخ']))),'22,000','26,000'),
