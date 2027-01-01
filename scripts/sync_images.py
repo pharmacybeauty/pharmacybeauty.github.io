@@ -1,4 +1,4 @@
-"""ينسخ صور المنتجات من Supabase إلى images/products. لا يحذف شيئاً ولا يعدّل القاعدة."""
+"""ينسخ صور المنتجات من Supabase إلى images/products. ويحفظ نسخة احتياطية من المنتجات في backup/. لا يحذف شيئاً ولا يعدّل القاعدة."""
 import json, pathlib, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -45,8 +45,29 @@ def fetch(job):
         return False
 
 
+# نسخة احتياطية من المنتجات والإعدادات المعروضة للزبائن (بيانات عامة أصلاً). لا طلبات ولا أسماء زبائن هنا.
+def backup(table, order):
+    global backup_ok
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f'{URL}/rest/v1/{table}?select=*&order={order}', headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY}), timeout=30) as r:
+            data = json.loads(r.read())
+        if not data:
+            raise ValueError('empty')
+        out = ROOT / 'backup' / f'{table}.json'
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        print(f'backup {table}={len(data)}')
+    except Exception as e:
+        backup_ok = False
+        print('backup failed:', table, e)
+
+
+backup_ok = True
+backup('products', 'id')
+backup('settings', 'id')
+
 with ThreadPoolExecutor(8) as pool:
     results = list(pool.map(fetch, [j for j in jobs if not j[1].exists()]))
 new, failed = results.count(True), results.count(False)
 print(f'products={len(rows)} new={new} failed={failed}')
-sys.exit(1 if failed and not new else 0)
+sys.exit(1 if (failed and not new) or not backup_ok else 0)

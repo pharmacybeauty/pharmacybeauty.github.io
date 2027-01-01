@@ -23,12 +23,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sync-images.yml/enable"
       - uses: actions/checkout@v4
-      - run: python3 scripts/sync_images.py
+      - id: sync
+        run: python3 scripts/sync_images.py
       - name: Commit new images
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add images
+          git add images backup
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
