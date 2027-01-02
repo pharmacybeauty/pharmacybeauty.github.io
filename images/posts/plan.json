@@ -18,14 +18,16 @@
   "type": "story",
   "product": 160,
   "image": "images/posts/story-1-eudora-pack.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-03T12:00:00+03:00",
   "type": "story",
   "product": 146,
   "image": "images/posts/story-s18-callista.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-03T19:00:00+03:00",
@@ -39,14 +41,16 @@
   "type": "story",
   "product": 152,
   "image": "images/posts/story-3-vitaplex-pack.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-04T12:00:00+03:00",
   "type": "story",
   "product": 142,
   "image": "images/posts/story-s6-body-wash.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-04T19:00:00+03:00",
@@ -60,14 +64,16 @@
   "type": "story",
   "product": 91,
   "image": "images/posts/story-9-tasmeem.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-05T12:00:00+03:00",
   "type": "story",
   "product": 94,
   "image": "images/posts/story-s15-bahja.jpg",
-  "text": ""
+  "text": "",
+  "link_sticker": true
  },
  {
   "at": "2027-01-05T19:00:00+03:00",
