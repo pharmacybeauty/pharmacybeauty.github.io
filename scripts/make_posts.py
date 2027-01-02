@@ -48,11 +48,11 @@ BM=[solo('c-1797230039549-96zhvv.webp'),solo('c-1797229933406-9dask6.webp'),solo
 BM=[i.resize((round(i.width*700/i.height),700),3) for i in BM]
 GL=solo('c-1797242481995-fbr7hp.webp');SK=solo('c-1797242668264-tg5v5n.webp')
 def _gr(L,H):
-    return '<div style="display:flex;direction:ltr;justify-content:center;gap:20px;margin-bottom:10px">'+''.join(f'<div style="width:{w+40}px"><div style="height:{H}px;display:flex;align-items:flex-end;justify-content:center"><img style="max-width:100%;max-height:100%" src="{enc(i)}"></div><div dir=rtl style="font-size:34px;font-weight:800;color:#2a1216;margin-top:8px;white-space:nowrap">{n}</div><div style="font-size:34px;font-weight:800;color:#8a5a1f;line-height:1">{p}</div></div>' for i,n,p,w in L)+'</div>'
+    return '<div style="display:flex;direction:ltr;justify-content:center;gap:20px;margin-bottom:10px">'+''.join(f'<div style="width:{w+40}px"><div style="height:{H}px;display:flex;align-items:flex-end;justify-content:center"><img style="max-width:100%;max-height:100%" src="{enc(i)}"></div><div dir=rtl style="font-size:34px;font-weight:800;color:#2a1216;margin-top:8px;white-space:nowrap">{n}</div></div>' for i,n,p,w in L)+'</div>'
 _bp=lambda n,p:f'<div style="line-height:1.15">{n}<div style="font-size:40px;color:#8a5a1f">{p}</div></div>'
 POSTS=[
 ('22-bms','بكج عناية الشتا','5 قطع سوا، لليد والقدم والجسم','<div style="padding-top:22px">'+_gr([(BM[0],'كريم اليد','7,000',218),(BM[1],'كريم القدم','7,000',218),(BM[2],'لوشن الجسم','8,000',218)],365)+_gr([(GL,'كفوف السيليكون','3,000',300),(SK,'جواريب السيليكون','2,000',300)],215)+'</div>','25,000','27,000'),
-('1-eudora-pack','بكج يودورا ماكس','للتصبغات وتوحيد لون البشرة',row(list(zip(EU,['غسول','سيروم','كريم'])),[1,1,.62]),'67,000','72,000'),
+('1-eudora-pack','بكج ايدورا ماكس','للتصبغات وتوحيد لون البشرة',row(list(zip(EU,['غسول','سيروم','كريم'])),[1,1,.62]),'67,000','72,000'),
 ('2-brush-offer','عرض فرش المكياج','سيتين بسعر أقل',kits,'18,000','20,000'),
 ('3-vitaplex-pack','بكج فيتابلكس','للشعر الجاف والعادي',row(list(zip(V,['شامبو','بلسم','بخاخ']))),'22,000','26,000'),
 ('4-sunscreen-beige','واقي شمس فيتالاير','فيتامين C بلون، '+L%'SPF 50+',two([(cut('vitalayer-vitamin-c-light-beige-set.webp',.765),dot('#d6c6a6')+'بيج فاتح'),(cut('vitalayer-vitamin-c-natural-beige-set.webp',.75),dot('#d2b48c')+'بيج طبيعي')]),'10,000',''),
@@ -90,20 +90,21 @@ POSTS=[
 ('s12-musk-rose','مخمرية مسك مع الورد','للشعر والجسم، 40 مل',one(T('c-1797251742609-lnpo22.webp'),'الدانة للعطور'),'8,000',''),
 ('s13-gloves','كفوف السيليكون','لترطيب اليدين',one(T('c-1797242481995-fbr7hp.webp'),'تنغسل وتستعمل أكثر من مرة'),'3,000','')]
 def page(x):
+    # بدون سعر على الصورة (قرار علي 2-1-2027)
     n,h,s,body,pr,old=x
     return f'''<html dir=rtl><style>*{{margin:0;box-sizing:border-box}}body{{width:1080px;height:1350px;background:#f8f1e7;font-family:Tajawal;color:#5a1626;text-align:center;position:relative}}
 body::before{{content:'';position:absolute;inset:28px;border:3px solid #c09048;border-radius:44px}}
 h1{{position:absolute;top:58px;width:100%;font-size:68px;font-weight:800;line-height:1.1;white-space:nowrap}}.s{{position:absolute;top:138px;width:100%;font-size:36px;font-weight:500;color:#8a5a1f}}
-.g{{position:absolute;top:198px;left:60px;right:60px;height:800px;background:#fff;border-radius:40px;overflow:hidden}}
+.g{{position:absolute;top:198px;left:60px;right:60px;height:910px;background:#fff;border-radius:40px;overflow:hidden;display:flex;align-items:center}}.g>*{{width:100%;flex:none}}
 .o{{height:690px;padding:36px 36px 10px}}.o img{{width:100%;height:100%;object-fit:contain}}.cap{{font-size:44px;font-weight:800;color:#2a1216;margin-top:14px}}
 .t{{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:18px;padding:34px 26px 0}}.t img{{width:100%;height:640px;object-fit:contain}}.t span{{display:block;font-size:44px;font-weight:800;color:#2a1216;margin-top:20px}}
 .pr{{position:absolute;top:1022px;width:100%;display:flex;justify-content:center;align-items:baseline;gap:14px}}.pr b{{font-size:84px;font-weight:800;line-height:1}}.pr i{{font-style:normal;font-size:40px;font-weight:700}}.pr s{{font-size:44px;color:#a58f82;margin-right:16px}}
 .ft{{position:absolute;bottom:52px;left:90px;right:90px;height:158px;background:#5a1626;color:#fff;border-radius:46px;padding-top:28px;font-size:39px;font-weight:700;line-height:1.35}}.ft em{{font-style:normal;color:#f3cf85}}</style>
-<h1>{h}</h1><div class=s>{s}</div><div class=g>{body}</div><div class=pr><b>{pr}</b><i>دينار</i>{f'<s>{old}</s>' if old else ''}</div><div class=ft><div>المتجر: {L%'pharmacybeauty.github.io'}</div><em>واتساب {L%'07838446738'} | توصيل لكل المحافظات</em></div>'''
+<h1>{h}</h1><div class=s>{s}</div><div class=g>{body}</div><div class=ft><div>المتجر: {L%'pharmacybeauty.github.io'}</div><em>واتساب {L%'07838446738'} | توصيل لكل المحافظات</em></div>'''
 def story(x):
     # نفس المنشور على قياس 1080x1920، بعيد عن أزرار الانستا فوق وتحت
     h=page(x);a,b=h.split('</style>',1)
-    a=a.replace('height:1350px','height:1920px').replace("body::before{","main{position:absolute;top:270px;left:0;width:1080px;height:1350px}main::before{")
+    a=a.replace('height:1350px','height:1920px').replace("body::before{","main{position:absolute;top:270px;left:0;width:1080px;height:1350px}main::before{").replace('height:910px;background:#fff','height:810px;background:#fff') # فراغ جوا اللوحة لملصق الرابط
     return a+'</style><main>'+b.replace('</html>','')+'</main></html>'
 if __name__=='__main__':
   import sys
